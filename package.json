@@ -1,0 +1,45 @@
+{
+  "name": "apex-portfolio-backend",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.41.0",
+    "marked": "^15.0.7",
+    "next": "^15.3.0",
+    "pg": "^8.14.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "resend": "^4.2.0",
+    "sanitize-html": "^2.15.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@types/node": "^22.13.10",
+    "@types/pg": "^8.11.11",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/sanitize-html": "^2.13.0",
+    "drizzle-kit": "^0.30.6",
+    "eslint": "^9.22.0",
+    "eslint-config-next": "^15.3.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}
