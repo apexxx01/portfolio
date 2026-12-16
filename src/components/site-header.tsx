@@ -4,20 +4,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ScrambleText } from "@/components/scramble-text";
-import { isSoundEnabled, playClick, setSoundEnabled } from "@/lib/sound";
+import {
+  isSoundEnabled,
+  playClick,
+  playHoverTick,
+  setSoundEnabled,
+} from "@/lib/sound";
 
 interface SiteHeaderProps {
   healthyCount: number;
   totalMonitored: number;
-  overallHealth: "operational" | "degraded" | "outage";
+  overallHealth: string;
 }
 
 const NAV_ITEMS = [
-  { href: "/", key: "home", label: "Home" },
-  { href: "/projects", key: "projects", label: "Projects" },
-  { href: "/writing", key: "writing", label: "Writing" },
-  { href: "/about", key: "about", label: "About" },
-  { href: "/contact", key: "contact", label: "Contact" },
+  { href: "/", label: "CORTEX" },
+  { href: "/projects", label: "ARCHIVE" },
+  { href: "/writing", label: "WRITING" },
+  { href: "/about", label: "DOSSIER" },
+  { href: "/contact", label: "CONTACT" },
 ];
 
 export function SiteHeader({
@@ -26,23 +31,24 @@ export function SiteHeader({
   overallHealth,
 }: SiteHeaderProps) {
   const pathname = usePathname();
-  const [sfx, setSfx] = useState(true);
+  const [sfxOn, setSfxOn] = useState(true);
   const [istTime, setIstTime] = useState("");
 
   useEffect(() => {
-    setSfx(isSoundEnabled());
+    setSfxOn(isSoundEnabled());
+
     const updateClock = () => {
       try {
-        const formatted = new Intl.DateTimeFormat("en-GB", {
+        const fmt = new Intl.DateTimeFormat("en-IN", {
           timeZone: "Asia/Kolkata",
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
           hour12: false,
         }).format(new Date());
-        setIstTime(`BLR ${formatted} IST`);
+        setIstTime(`${fmt} IST`);
       } catch {
-        setIstTime("BLR IST");
+        setIstTime("BLR");
       }
     };
     updateClock();
@@ -50,14 +56,14 @@ export function SiteHeader({
     return () => window.clearInterval(id);
   }, []);
 
-  const toggleSfx = () => {
-    const next = !sfx;
-    setSfx(next);
+  const toggleSound = () => {
+    const next = !sfxOn;
+    setSfxOn(next);
     setSoundEnabled(next);
     if (next) playClick();
   };
 
-  const openPalette = () => {
+  const openCmdK = () => {
     playClick();
     window.dispatchEvent(new CustomEvent("pf:open-cmdk"));
   };
@@ -70,31 +76,36 @@ export function SiteHeader({
   return (
     <header data-region="header" className="pf-header">
       <div className="pf-header-inner">
-        <Link href="/" className="pf-brand" data-cursor="HOME" onClick={() => playClick()}>
-          <span className="pf-brand-glyph" aria-hidden="true">
-            A/
+        <Link
+          href="/"
+          className="pf-brand"
+          data-cursor="ROOT"
+          onClick={() => playClick()}
+        >
+          <span className="pf-brand-mark" aria-hidden="true">
+            A
           </span>
-          <span>
-            <span style={{ display: "block", lineHeight: 1 }}>APEX</span>
-            <span className="pf-brand-sub">{istTime || "BLR // IST"}</span>
+          <span>APEX // SHRIDHAR RAIKAR</span>
+          <span className="pf-brand-meta">
+            [BLR · {istTime || "IST"}]
           </span>
         </Link>
 
-        <nav aria-label="Primary" data-nav="primary" className="pf-nav">
+        <nav aria-label="Primary" data-nav="primary" style={{ height: "100%" }}>
           <ul className="pf-nav-list">
             {NAV_ITEMS.map((item) => {
               const active =
                 item.href === "/"
                   ? pathname === "/"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  : pathname.startsWith(item.href);
               return (
-                <li key={item.href}>
+                <li key={item.href} style={{ height: "100%" }}>
                   <Link
                     href={item.href}
-                    data-nav-item={item.key}
-                    data-active={String(active)}
-                    data-cursor="GO"
                     className="pf-nav-link"
+                    data-active={String(active)}
+                    data-cursor="GOTO"
+                    onMouseEnter={() => playHoverTick()}
                     onClick={() => playClick()}
                   >
                     <ScrambleText text={item.label} />
@@ -106,42 +117,42 @@ export function SiteHeader({
         </nav>
 
         <div className="pf-hud-controls">
-          <Link
+          <a
             href="/api/v1/status"
             className="pf-hud-btn"
+            title="Live link health status JSON"
             data-cursor="STATUS"
-            title="Live Link Health Summary"
+            onClick={() => playClick()}
           >
-            <span className="pf-pulse-dot" data-state={overallHealth} />
+            <span className="pf-status-glyph" data-state={overallHealth} />
             <span>
-              {healthyCount}/{totalMonitored} LIVE
+              {healthyCount}/{totalMonitored}
             </span>
-          </Link>
+          </a>
 
           <button
             type="button"
             className="pf-hud-btn"
-            onClick={toggleSfx}
-            data-cursor="AUDIO"
-            aria-pressed={sfx}
+            data-active={String(sfxOn)}
+            onClick={toggleSound}
+            title="Toggle procedural mechanical audio"
           >
-            SFX: {sfx ? "ON" : "OFF"}
+            SFX:{sfxOn ? "ON" : "OFF"}
           </button>
 
           <button
             type="button"
             className="pf-hud-btn"
             onClick={replayIntro}
-            data-cursor="3D"
-            title="Replay ASCII 3D Intro"
+            title="Replay anatomical CNS boot sequence"
           >
-            INTRO
+            BOOT
           </button>
 
           <button
             type="button"
             className="pf-hud-btn"
-            onClick={openPalette}
+            onClick={openCmdK}
             data-cursor="CMD"
           >
             ⌘K

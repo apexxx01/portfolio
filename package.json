@@ -18,6 +18,8 @@
     "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/space-grotesk": "^5.3.1",
     "drizzle-orm": "^0.41.0",
     "marked": "^15.0.7",
     "next": "^15.3.0",
@@ -26,6 +28,7 @@
     "react-dom": "^19.1.0",
     "resend": "^4.2.0",
     "sanitize-html": "^2.15.0",
+    "three": "^0.187.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
@@ -35,6 +38,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@types/sanitize-html": "^2.13.0",
+    "@types/three": "^0.187.0",
     "drizzle-kit": "^0.30.6",
     "eslint": "^9.22.0",
     "eslint-config-next": "^15.3.0",
