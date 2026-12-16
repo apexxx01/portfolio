@@ -27,3 +27,4 @@ coverage/
 
 # macOS
 .DS_Store
+*.tsbuildinfo
