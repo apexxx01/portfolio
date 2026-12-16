@@ -1,3 +1,4 @@
+import { ContactFormClient } from "@/components/contact-form-client";
 import { JsonLd } from "@/components/json-ld";
 import { getEnv } from "@/lib/env";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/jsonld";
@@ -22,52 +23,14 @@ export default function ContactPage() {
         ])}
       />
 
-      <h1>Contact</h1>
+      <header style={{ marginBottom: 32 }}>
+        <p className="pf-eyebrow">{"//"} DIRECT CHANNEL · ZOD + TURNSTILE + RESEND</p>
+        <h1 className="pf-hero-title" style={{ fontSize: "clamp(36px, 5vw, 68px)" }}>
+          CONTACT
+        </h1>
+      </header>
 
-      <form
-        method="POST"
-        action="/api/contact"
-        data-form="contact"
-        data-turnstile-site-key={turnstileSiteKey}
-        className="pf-contact-form"
-      >
-        <div>
-          <label htmlFor="contact-name">Name</label>
-          <input id="contact-name" name="name" type="text" required maxLength={120} />
-        </div>
-
-        <div>
-          <label htmlFor="contact-email">Email</label>
-          <input id="contact-email" name="email" type="email" required maxLength={254} />
-        </div>
-
-        <div>
-          <label htmlFor="contact-subject">Subject</label>
-          <input id="contact-subject" name="subject" type="text" maxLength={200} />
-        </div>
-
-        <div>
-          <label htmlFor="contact-message">Message</label>
-          <textarea id="contact-message" name="message" required minLength={5} maxLength={5000} />
-        </div>
-
-        <div aria-hidden="true" data-honeypot="true">
-          <label htmlFor="contact-website">Website</label>
-          <input
-            id="contact-website"
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-          />
-        </div>
-
-        <input type="hidden" name="turnstileToken" value="" data-field="turnstile-token" />
-
-        <button type="submit" data-action="submit-contact">
-          Send
-        </button>
-      </form>
+      <ContactFormClient turnstileSiteKey={turnstileSiteKey} />
     </main>
   );
 }

@@ -68,33 +68,54 @@ export default async function WritingDetailPage(context: {
         ])}
       />
 
-      <p>
-        <Link href="/writing" className="pf-back-link">
-          Back to writing
-        </Link>
-      </p>
+      <nav
+        aria-label="Breadcrumb"
+        style={{
+          fontFamily: "var(--font-mono)",
+          fontSize: 12,
+          color: "var(--text-muted)",
+          marginBottom: 20,
+        }}
+      >
+        <Link href="/">Home</Link> / <Link href="/writing">Writing</Link> /{" "}
+        <span style={{ color: "var(--accent-acid)" }}>{post.title}</span>
+      </nav>
 
-      <article data-entity="writing" className="pf-writing-article">
-        <header>
-          <h1 data-field="title">{post.title}</h1>
-          {post.publishedAt ? (
-            <time dateTime={post.publishedAt} data-field="publishedAt">
-              {post.publishedAt}
-            </time>
-          ) : null}
-          {post.readingTimeMinutes ? (
-            <p data-field="readingTimeMinutes">{post.readingTimeMinutes} min read</p>
-          ) : null}
-          <p>
-            <a href={post.devtoUrl} rel="noopener noreferrer" data-action="visit-devto">
-              Original on dev.to
+      <article data-entity="writing" className="pf-panel pf-writing-article" style={{ maxWidth: 880 }}>
+        <header style={{ borderBottom: "1px solid var(--border-subtle)", paddingBottom: 24 }}>
+          <h1
+            className="pf-hero-title"
+            data-field="title"
+            style={{ fontSize: "clamp(30px, 4.5vw, 54px)", marginBottom: 14 }}
+          >
+            {post.title}
+          </h1>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, fontFamily: "var(--font-mono)", fontSize: 12 }}>
+            {post.publishedAt ? (
+              <time dateTime={post.publishedAt} data-field="publishedAt" className="pf-chip">
+                {post.publishedAt.slice(0, 10)}
+              </time>
+            ) : null}
+            {post.readingTimeMinutes ? (
+              <span data-field="readingTimeMinutes" className="pf-chip">
+                {post.readingTimeMinutes} min read
+              </span>
+            ) : null}
+            <a
+              href={post.devtoUrl}
+              rel="noopener noreferrer"
+              data-action="visit-devto"
+              className="pf-chip pf-chip-accent"
+            >
+              Original on dev.to ↗
             </a>
-          </p>
+          </div>
         </header>
 
         <section
           data-field="bodyMarkdown"
           className="pf-markdown"
+          style={{ marginTop: 24 }}
           dangerouslySetInnerHTML={{ __html: renderedHtml }}
         />
       </article>

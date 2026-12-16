@@ -22,13 +22,20 @@ export default async function AdminPage() {
   if (!session) {
     return (
       <main data-page="admin-login" className="pf-main pf-admin-login">
-        <h1>Admin</h1>
-        <p>Authentication required (GitHub OAuth allowlisted to apexxx01).</p>
-        <p>
-          <a href="/api/auth/github" data-action="github-login" className="pf-login-link">
-            Sign in with GitHub
-          </a>
-        </p>
+        <div className="pf-panel" style={{ maxWidth: 520, margin: "64px auto", display: "grid", gap: 16 }}>
+          <p className="pf-eyebrow" style={{ marginBottom: 0 }}>
+            {"//"} RESTRICTED ACCESS · ALLOWLIST: APEXXX01
+          </p>
+          <h1 className="pf-section-heading">ADMIN CONSOLE</h1>
+          <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: 14 }}>
+            Authentication required via GitHub OAuth. Only <code>apexxx01</code> is permitted.
+          </p>
+          <div>
+            <a href="/api/auth/github" data-action="github-login" className="pf-btn-primary">
+              SIGN IN WITH GITHUB →
+            </a>
+          </div>
+        </div>
       </main>
     );
   }
@@ -51,46 +58,45 @@ export default async function AdminPage() {
       data-admin-login={session.login}
       data-draft-preview={String(isDraftPreview)}
       className="pf-main pf-admin"
+      style={{ display: "grid", gap: 24 }}
     >
-      <header className="pf-admin-header">
-        <h1>Admin</h1>
-        <p>Signed in as {session.login}</p>
-        <p>Draft preview: {isDraftPreview ? "enabled" : "disabled"}</p>
-        <nav aria-label="Admin actions">
-          <a href="/api/admin/export" data-action="export-json">
-            Export JSON
-          </a>{" "}
-          <Link href="/projects">View Projects</Link>
-        </nav>
-        <form method="POST" action="/api/auth/logout">
-          <button type="submit" data-action="logout">
-            Log out
-          </button>
-        </form>
+      <header className="pf-panel pf-admin-header" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+        <div>
+          <p className="pf-eyebrow" style={{ marginBottom: 4 }}>
+            {"//"} SIGNED IN AS @{session.login} · DRAFT PREVIEW: {isDraftPreview ? "ON" : "OFF"}
+          </p>
+          <h1 className="pf-section-heading">ADMIN COMMAND CENTER</h1>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <a href="/api/admin/export" data-action="export-json" className="pf-btn-ghost">
+            EXPORT JSON
+          </a>
+          <Link href="/projects" className="pf-btn-ghost">
+            VIEW PROJECTS
+          </Link>
+          <form method="POST" action="/api/auth/logout">
+            <button type="submit" data-action="logout" className="pf-btn-primary">
+              LOG OUT
+            </button>
+          </form>
+        </div>
       </header>
 
-      <section data-section="admin-profile" className="pf-admin-profile">
-        <h2>Profile</h2>
-        <dl>
-          <dt>Name</dt>
-          <dd>{profile.name}</dd>
-          <dt>Handle</dt>
-          <dd>{profile.handle}</dd>
-          <dt>Location</dt>
-          <dd>{profile.location}</dd>
-          <dt>Bio</dt>
-          <dd>{profile.bio}</dd>
-        </dl>
-        <p>API: GET/PATCH /api/admin/profile</p>
+      <section data-section="admin-profile" className="pf-panel pf-admin-profile">
+        <h2 className="pf-section-heading" style={{ fontSize: 20, marginBottom: 14 }}>
+          PROFILE ({profile.name} · {profile.handle})
+        </h2>
+        <p style={{ margin: 0, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-muted)" }}>
+          {profile.location} — API: GET/PATCH /api/admin/profile
+        </p>
       </section>
 
-      <section data-section="admin-projects" className="pf-admin-projects">
-        <h2>Projects ({projectRows.length})</h2>
-        <p>
-          API: GET/POST /api/admin/projects, GET/PATCH/DELETE /api/admin/projects/[id], POST
-          /api/admin/projects/reorder
-        </p>
-        <table>
+      <section data-section="admin-projects" className="pf-panel pf-admin-projects" style={{ overflowX: "auto" }}>
+        <h2 className="pf-section-heading" style={{ fontSize: 20, marginBottom: 14 }}>
+          PROJECTS ({projectRows.length})
+        </h2>
+        <table className="pf-table">
           <thead>
             <tr>
               <th>Order</th>
@@ -118,34 +124,39 @@ export default async function AdminPage() {
         </table>
       </section>
 
-      <section data-section="admin-redirects" className="pf-admin-redirects">
-        <h2>Redirects ({redirectRows.length})</h2>
-        <p>API: GET/POST /api/admin/redirects, PATCH/DELETE /api/admin/redirects/[id]</p>
-        <ul>
-          {redirectRows.map((r) => (
-            <li key={r.id} data-redirect-id={r.id}>
-              /{r.slug} → {r.targetUrl} ({r.statusCode}, clicks: {r.clickCount})
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="pf-detail-grid" style={{ marginTop: 0 }}>
+        <section data-section="admin-redirects" className="pf-panel pf-admin-redirects">
+          <h2 className="pf-section-heading" style={{ fontSize: 20, marginBottom: 14 }}>
+            REDIRECTS ({redirectRows.length})
+          </h2>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8, fontFamily: "var(--font-mono)", fontSize: 12 }}>
+            {redirectRows.map((r) => (
+              <li key={r.id} data-redirect-id={r.id}>
+                /{r.slug} → {r.targetUrl} ({r.statusCode}, clicks: {r.clickCount})
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section data-section="admin-messages" className="pf-admin-messages">
-        <h2>Messages ({messageRows.length})</h2>
-        <p>API: GET /api/admin/messages, PATCH/DELETE /api/admin/messages/[id]</p>
-        <ul>
-          {messageRows.map((m) => (
-            <li key={m.id} data-message-id={m.id} data-message-status={m.status}>
-              [{m.status}] {m.name} — {m.subject || "(no subject)"}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section data-section="admin-messages" className="pf-panel pf-admin-messages">
+          <h2 className="pf-section-heading" style={{ fontSize: 20, marginBottom: 14 }}>
+            MESSAGES ({messageRows.length})
+          </h2>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8, fontFamily: "var(--font-mono)", fontSize: 12 }}>
+            {messageRows.map((m) => (
+              <li key={m.id} data-message-id={m.id} data-message-status={m.status}>
+                [{m.status}] {m.name} — {m.subject || "(no subject)"}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
-      <section data-section="admin-audit" className="pf-admin-audit">
-        <h2>Audit Log ({auditRows.length})</h2>
-        <p>API: GET /api/admin/audit</p>
-        <ul>
+      <section data-section="admin-audit" className="pf-panel pf-admin-audit">
+        <h2 className="pf-section-heading" style={{ fontSize: 20, marginBottom: 14 }}>
+          AUDIT LOG ({auditRows.length})
+        </h2>
+        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-secondary)" }}>
           {auditRows.map((a) => (
             <li key={a.id} data-audit-id={a.id}>
               {a.createdAt.toISOString()} — {a.actor} — {a.action} ({a.entityType}:{a.entityId})

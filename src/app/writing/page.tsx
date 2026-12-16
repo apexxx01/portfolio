@@ -25,34 +25,68 @@ export default async function WritingPage() {
         ])}
       />
 
-      <h1>Writing</h1>
+      <header style={{ marginBottom: 32 }}>
+        <p className="pf-eyebrow">{"//"} SYNCED FROM DEV.TO · @apexdoesstuff</p>
+        <h1 className="pf-hero-title" style={{ fontSize: "clamp(36px, 5vw, 68px)" }}>
+          WRITING
+        </h1>
+      </header>
+
       {items.length === 0 ? (
-        <p data-empty="writing">No synced posts yet.</p>
+        <div className="pf-panel" data-empty="writing">
+          <p style={{ margin: 0, fontFamily: "var(--font-mono)", color: "var(--text-secondary)" }}>
+            No synced posts yet.
+          </p>
+        </div>
       ) : (
-        <ul data-list="writing" className="pf-writing-list">
+        <ul
+          data-list="writing"
+          className="pf-matrix-grid pf-writing-list"
+          style={{ listStyle: "none", padding: 0, margin: 0 }}
+        >
           {items.map((post) => (
             <li
               key={post.slug}
               data-entity="writing"
               data-writing-slug={post.slug}
-              className="pf-writing-item"
+              className="pf-matrix-card pf-writing-item"
             >
-              <article>
-                <h2>
-                  <Link href={`/writing/${post.slug}`} className="pf-writing-link">
+              <div>
+                <h2 className="pf-card-title" style={{ fontSize: 22 }}>
+                  <Link
+                    href={`/writing/${post.slug}`}
+                    className="pf-writing-link"
+                    data-cursor="READ"
+                  >
                     {post.title}
                   </Link>
                 </h2>
-                <p data-field="description">{post.description}</p>
+                <p className="pf-card-tagline" data-field="description">
+                  {post.description}
+                </p>
+                {post.tags.length > 0 ? (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 12 }}>
+                    {post.tags.map((t) => (
+                      <span key={t} className="pf-chip" data-field="tags">
+                        #{t}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="pf-card-actions">
                 {post.publishedAt ? (
                   <time dateTime={post.publishedAt} data-field="publishedAt">
-                    {post.publishedAt}
+                    {post.publishedAt.slice(0, 10)}
                   </time>
-                ) : null}
-                {post.tags.length > 0 ? (
-                  <p data-field="tags">{post.tags.join(", ")}</p>
-                ) : null}
-              </article>
+                ) : (
+                  <span>SYNCED</span>
+                )}
+                <Link href={`/writing/${post.slug}`} style={{ color: "var(--accent-acid)" }}>
+                  Read →
+                </Link>
+              </div>
             </li>
           ))}
         </ul>
