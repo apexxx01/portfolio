@@ -1,4 +1,20 @@
 @font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-300-normal.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "IBM Plex Mono";
   src: url("/fonts/ibm-plex-mono-latin-300-normal.woff2") format("woff2");
   font-weight: 300;
@@ -39,20 +55,20 @@
 }
 
 :root {
-  --bg-void: #050505;
-  --bg-plate: #090909;
-  --bg-elevated: #111111;
+  --bg-void: #050507;
+  --bg-plate: #0d0d11;
+  --bg-elevated: #16161c;
 
+  /* High-contrast, effortlessly legible monochrome palette */
   --ink-peak: #ffffff;
-  --ink-primary: #e8e8e4;
-  --ink-secondary: #8c8c86;
-  --ink-muted: #52524e;
+  --ink-primary: #f2f2ee;
+  --ink-secondary: #c8c8c2;
+  --ink-muted: #92928c;
 
-  --hairline: rgba(232, 232, 228, 0.09);
-  --hairline-mid: rgba(232, 232, 228, 0.2);
-  --hairline-strong: rgba(232, 232, 228, 0.45);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-mid: rgba(255, 255, 255, 0.24);
+  --hairline-strong: rgba(255, 255, 255, 0.5);
 
-  /* Semantic monochrome aliases for subpages */
   --text-primary: var(--ink-peak);
   --text-secondary: var(--ink-secondary);
   --text-muted: var(--ink-muted);
@@ -62,14 +78,13 @@
   --accent-danger: var(--ink-secondary);
   --border-subtle: var(--hairline);
   --border-strong: var(--hairline-mid);
-  --bg-glass: var(--bg-plate);
+  --bg-glass: rgba(18, 18, 22, 0.78);
 
-  /* Pure technical monochrome typography — zero generic Inter/sans */
-  --font-display: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-sans: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --header-h: 44px;
+  --header-h: 52px;
 }
 
 *,
@@ -81,8 +96,8 @@
 html {
   background: var(--bg-void);
   color: var(--ink-primary);
-  font-family: var(--font-mono);
-  font-weight: 300;
+  font-family: var(--font-sans);
+  font-weight: 400;
   scroll-behavior: smooth;
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
@@ -165,9 +180,9 @@ button {
   pointer-events: none;
   z-index: 9998;
   font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 400;
-  letter-spacing: 0.2em;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   color: var(--ink-secondary);
   white-space: nowrap;
   will-change: transform;
@@ -203,10 +218,10 @@ button {
   justify-content: space-between;
   gap: 16px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   border-bottom: 1px solid var(--hairline);
   padding-bottom: 10px;
 }
@@ -250,7 +265,7 @@ button {
   font-family: var(--font-mono);
   font-size: 10.5px;
   line-height: 1.85;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   border-left: 1px solid var(--hairline);
   padding-left: 18px;
 }
@@ -262,7 +277,7 @@ button {
 }
 
 .pf-boot-log-line[data-hot="true"] {
-  color: var(--ink-primary);
+  color: var(--ink-peak);
 }
 
 .pf-boot-bar-track {
@@ -278,7 +293,7 @@ button {
   transition: width 0.08s linear;
 }
 
-/* Whisper-Thin Floating Header */
+/* Crisp Glass Navigation Bar with Unmissable CONTACT Button */
 .pf-header {
   position: fixed;
   top: 0;
@@ -286,15 +301,15 @@ button {
   right: 0;
   z-index: 200;
   height: var(--header-h);
-  background: rgba(5, 5, 5, 0.82);
-  backdrop-filter: blur(12px);
+  background: rgba(5, 5, 7, 0.84);
+  backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--hairline);
 }
 
 .pf-header-inner {
   height: 100%;
   width: 100%;
-  padding: 0 clamp(14px, 2.5vw, 32px);
+  padding: 0 clamp(16px, 3vw, 40px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -302,31 +317,12 @@ button {
 }
 
 .pf-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-primary);
-}
-
-.pf-brand-mark {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--ink-peak);
-}
-
-.pf-brand-meta {
-  color: var(--ink-muted);
-}
-
-@media (max-width: 900px) {
-  .pf-brand-meta {
-    display: none;
-  }
 }
 
 .pf-nav-list {
@@ -335,14 +331,14 @@ button {
   padding: 0;
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 26px;
 }
 
 .pf-nav-link {
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.18em;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-secondary);
   padding: 4px 0;
@@ -350,27 +346,19 @@ button {
   transition: color 0.18s ease;
 }
 
-.pf-nav-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: var(--ink-peak);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .pf-nav-link:hover,
 .pf-nav-link[data-active="true"] {
   color: var(--ink-peak);
 }
 
-.pf-nav-link:hover::after,
 .pf-nav-link[data-active="true"]::after {
-  transform: scaleX(1);
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--ink-peak);
 }
 
 .pf-hud-controls {
@@ -384,8 +372,9 @@ button {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-secondary);
   transition: color 0.15s ease;
@@ -396,27 +385,37 @@ button {
   color: var(--ink-peak);
 }
 
+.pf-nav-contact-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--ink-peak);
+  color: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.pf-nav-contact-cta:hover {
+  transform: translateY(-1px);
+  opacity: 0.9;
+}
+
 .pf-status-glyph {
   display: inline-block;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   background: var(--ink-peak);
 }
 
-.pf-status-glyph[data-state="degraded"],
-.pf-status-glyph[data-state="wip"] {
-  background: transparent;
-  border: 1px solid var(--ink-primary);
-}
-
-.pf-status-glyph[data-state="outage"],
-.pf-status-glyph[data-state="no-demo"] {
-  background: var(--ink-muted);
-}
-
 /* ============================================================
-   600VH SCROLL-DRIVEN 3D SCULPTED CNS + LIVING ACTION SPIRAL
+   600VH SCROLL-DRIVEN 3D SHOWCASE (3 TOGGLABLE CONCEPTS)
    ============================================================ */
 
 .pf-scroll-runway {
@@ -444,172 +443,137 @@ button {
   display: block;
 }
 
-/* Kinetic ASCII Display Wordmark & Hero Annotations */
+/* Clean, Iconic, High-Contrast Hero Identity */
 .pf-hero-float {
   position: absolute;
-  top: 72px;
+  top: 78px;
   left: clamp(20px, 4vw, 52px);
   z-index: 15;
   pointer-events: none;
+  max-width: 540px;
   will-change: transform, opacity;
 }
 
-.pf-micro-ruler {
+.pf-hero-eyebrow {
+  margin: 0 0 8px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 400;
-  letter-spacing: 0.22em;
-  color: var(--ink-muted);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-  text-transform: uppercase;
-}
-
-.pf-micro-ruler-line {
-  width: 44px;
-  height: 1px;
-  background: var(--hairline-mid);
-  display: inline-block;
-}
-
-.pf-ascii-wordmark {
-  margin: 0 0 10px;
-  font-family: var(--font-mono);
-  font-size: clamp(12px, 1.5vw, 19px);
-  line-height: 1.05;
-  letter-spacing: 0.08em;
-  color: var(--ink-peak);
-  user-select: none;
-  text-shadow: 0 0 24px rgba(255, 255, 255, 0.22);
-}
-
-.pf-ascii-hero-name {
-  margin: 0;
-  font-family: var(--font-mono);
+  font-size: 10.5px;
   font-weight: 500;
-  font-size: clamp(18px, 2.5vw, 34px);
-  letter-spacing: 0.14em;
-  line-height: 1.1;
-  color: var(--ink-peak);
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.pf-ascii-heading {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: clamp(18px, 2.2vw, 28px);
-  letter-spacing: 0.16em;
-  color: var(--ink-peak);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.pf-ascii-brackets {
-  color: var(--ink-muted);
-  font-weight: 300;
-}
-
-.pf-ascii-sublabel {
-  font-size: 0.55em;
-  font-weight: 300;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   color: var(--ink-secondary);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
 }
 
-.pf-minimal-name-row {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.pf-annotation-cloud {
-  margin-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 22px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
+.pf-hero-display-name {
+  margin: 0;
+  font-family: var(--font-display);
   font-weight: 300;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  max-width: 620px;
-}
-
-.pf-annotation-cloud strong {
-  color: var(--ink-primary);
-  font-weight: 500;
-}
-
-.pf-float-tr {
-  position: absolute;
-  top: 72px;
-  right: clamp(20px, 4vw, 52px);
-  z-index: 15;
-  text-align: right;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 300;
-  letter-spacing: 0.16em;
-  color: var(--ink-muted);
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.pf-float-tr strong {
-  color: var(--ink-primary);
-  font-weight: 500;
-}
-
-.pf-eeg-inline {
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  font-size: clamp(34px, 4.4vw, 60px);
+  letter-spacing: -0.04em;
+  line-height: 1.02;
   color: var(--ink-peak);
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.92);
 }
 
-@media (max-width: 820px) {
-  .pf-float-tr {
-    display: none;
-  }
+.pf-hero-subtitle {
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--ink-secondary);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
 }
 
+/* Top-Right Togglable 3D Concept Switcher */
+.pf-concept-switcher {
+  position: absolute;
+  top: 78px;
+  right: clamp(20px, 4vw, 52px);
+  z-index: 16;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  background: rgba(12, 12, 16, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--hairline-mid);
+  border-radius: 999px;
+}
+
+.pf-mode-pill {
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  border: 1px solid transparent;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.pf-mode-pill:hover {
+  color: var(--ink-peak);
+  border-color: var(--hairline-mid);
+}
+
+.pf-mode-pill[data-active="true"] {
+  background: var(--ink-peak);
+  color: var(--bg-void);
+  font-weight: 600;
+}
+
+/* Bottom-Left Active Project Card Overlay (Crystal Clear Legibility) */
 .pf-float-bl {
   position: absolute;
-  bottom: 40px;
+  bottom: 36px;
   left: clamp(20px, 4vw, 52px);
   z-index: 16;
   max-width: 480px;
+  padding: 16px 20px;
+  background: rgba(10, 10, 14, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--hairline-mid);
+  border-radius: 12px;
+}
+
+.pf-active-meta {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
 }
 
 .pf-active-title {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: clamp(20px, 2.6vw, 34px);
-  letter-spacing: 0.08em;
-  line-height: 1.08;
-  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(22px, 2.4vw, 30px);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin: 0 0 6px;
   color: var(--ink-peak);
+}
+
+.pf-active-tagline {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
 }
 
 .pf-inline-links {
   display: flex;
   align-items: center;
   gap: 18px;
-  margin-top: 10px;
+  margin-top: 12px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -626,46 +590,36 @@ button {
   border-color: var(--ink-peak);
 }
 
+/* Bottom-Right Render Style Toggle */
 .pf-float-br {
   position: absolute;
-  bottom: 40px;
+  bottom: 36px;
   right: clamp(20px, 4vw, 52px);
   z-index: 16;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  gap: 10px;
 }
 
 .pf-shader-tabs {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 6px;
+  padding: 5px;
+  background: rgba(12, 12, 16, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--hairline-mid);
+  border-radius: 999px;
 }
 
-.pf-shader-tab {
-  color: var(--ink-muted);
-  padding-bottom: 3px;
-  border-bottom: 1px solid transparent;
+.pf-scroll-hint {
   font-family: var(--font-mono);
   font-size: 10px;
+  font-weight: 500;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.pf-shader-tab:hover {
-  color: var(--ink-primary);
-}
-
-.pf-shader-tab[data-active="true"] {
-  color: var(--ink-peak);
-  border-color: var(--ink-peak);
+  color: var(--ink-secondary);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
 }
 
 .pf-scroll-vernier {
@@ -673,104 +627,21 @@ button {
   right: 16px;
   top: 50%;
   transform: translateY(-50%);
-  height: 200px;
-  width: 1px;
+  height: 180px;
+  width: 2px;
   background: var(--hairline);
   z-index: 15;
   pointer-events: none;
 }
 
 .pf-scroll-vernier-fill {
-  width: 1px;
+  width: 2px;
   background: var(--ink-peak);
   transition: height 0.08s linear;
 }
 
 /* ============================================================
-   KINETIC CORTEX BAND (SCROLL-LINKED RIBBONS + 60FPS ASCII FIELD)
-   ============================================================ */
-
-.pf-kinetic-band {
-  position: relative;
-  width: 100%;
-  background: var(--bg-void);
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
-  overflow: hidden;
-}
-
-.pf-scroll-ribbon {
-  width: 100%;
-  overflow: hidden;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--hairline);
-  background: var(--bg-void);
-}
-
-.pf-scroll-ribbon:last-child {
-  border-bottom: none;
-  border-top: 1px solid var(--hairline);
-}
-
-.pf-scroll-ribbon-track {
-  display: flex;
-  width: max-content;
-  gap: 44px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 400;
-  letter-spacing: 0.24em;
-  color: var(--ink-secondary);
-  will-change: transform;
-}
-
-.pf-ascii-field-stage {
-  position: relative;
-  width: 100%;
-  height: clamp(340px, 48vh, 520px);
-  overflow: hidden;
-  background: var(--bg-void);
-}
-
-.pf-ascii-field-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.pf-ascii-field-overlay {
-  position: relative;
-  z-index: 4;
-  height: 100%;
-  padding: 24px clamp(20px, 4vw, 52px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-}
-
-.pf-ascii-field-top,
-.pf-ascii-field-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-}
-
-.pf-ascii-field-bottom a {
-  pointer-events: auto;
-}
-
-/* ============================================================
-   OMNIDIRECTIONAL 2D INFINITE SPATIAL ARCHIVE GALLERY
+   OMNIDIRECTIONAL 2D INFINITE ARCHIVE (FROSTED GLASS TILES)
    ============================================================ */
 
 .pf-spatial-root {
@@ -779,6 +650,7 @@ button {
   background: var(--bg-void);
   overflow: hidden;
   user-select: none;
+  border-top: 1px solid var(--hairline);
 }
 
 .pf-spatial-fullpage {
@@ -803,7 +675,7 @@ button {
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  background: linear-gradient(180deg, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0) 100%);
+  background: linear-gradient(180deg, rgba(5, 5, 7, 0.95) 0%, rgba(5, 5, 7, 0) 100%);
   pointer-events: none;
 }
 
@@ -813,17 +685,18 @@ button {
 }
 
 .pf-spatial-eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  color: var(--ink-primary);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink-peak);
 }
 
 .pf-spatial-filters {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .pf-spatial-hud-right {
@@ -831,10 +704,6 @@ button {
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  color: var(--ink-muted);
 }
 
 .pf-spatial-viewport {
@@ -855,9 +724,10 @@ button {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(232, 232, 228, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(232, 232, 228, 0.035) 1px, transparent 1px);
-  background-size: 80px 80px;
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0%, transparent 65%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 72px 72px, 72px 72px;
 }
 
 .pf-spatial-plane {
@@ -867,41 +737,67 @@ button {
   will-change: transform;
 }
 
+/* Alive Frosted Glass Tile with Cursor-Following Radial Spotlight */
 .pf-spatial-tile {
   position: absolute;
   top: 0;
   left: 0;
-  padding: 14px;
-  background: rgba(9, 9, 9, 0.92);
-  border-top: 1px solid var(--hairline-mid);
-  border-bottom: 1px solid var(--hairline);
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    rgba(28, 28, 34, 0.86) 0%,
+    rgba(13, 13, 17, 0.92) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
   gap: 10px;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  overflow: hidden;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.pf-spatial-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.14),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
 }
 
 .pf-spatial-tile:hover {
-  border-top-color: var(--ink-peak);
-  border-bottom-color: var(--hairline-strong);
-  background: rgba(16, 16, 16, 0.96);
+  border-color: rgba(255, 255, 255, 0.58);
+  box-shadow: 0 24px 64px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+
+.pf-spatial-tile:hover::before {
+  opacity: 1;
 }
 
 .pf-spatial-tile-meta {
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
 }
 
 .pf-spatial-art {
   width: 100%;
-  height: 168px;
+  height: 164px;
   display: block;
-  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .pf-spatial-tile-body {
@@ -913,28 +809,27 @@ button {
 
 .pf-spatial-tile-title {
   margin: 2px 0 0;
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   color: var(--ink-peak);
 }
 
 .pf-spatial-tile-event {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-secondary);
 }
 
 .pf-spatial-tile-summary {
   margin: 2px 0 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 300;
-  line-height: 1.55;
+  font-size: 12.5px;
+  line-height: 1.5;
   color: var(--ink-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -945,29 +840,36 @@ button {
 .pf-spatial-tile-stack {
   margin-top: auto;
   padding-top: 8px;
-  border-top: 1px solid var(--hairline);
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  gap: 6px;
 }
 
-/* Specimen Inspection Drawer */
+.pf-tech-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-primary);
+}
+
+/* Floating Project Detail Drawer */
 .pf-specimen-drawer {
   position: absolute;
   right: clamp(16px, 3vw, 36px);
   bottom: clamp(16px, 3vw, 36px);
   z-index: 30;
-  width: min(460px, calc(100vw - 32px));
-  padding: 22px 24px;
-  background: rgba(7, 7, 7, 0.96);
-  backdrop-filter: blur(16px);
-  border-top: 1px solid var(--ink-peak);
-  border-bottom: 1px solid var(--hairline-mid);
+  width: min(480px, calc(100vw - 32px));
+  padding: 24px 26px;
+  border-radius: 16px;
+  background: rgba(14, 14, 18, 0.96);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
 }
 
 .pf-specimen-drawer-head {
@@ -975,33 +877,32 @@ button {
   justify-content: space-between;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--ink-secondary);
   margin-bottom: 12px;
 }
 
 .pf-specimen-drawer-title {
   margin: 0 0 8px;
-  font-family: var(--font-mono);
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
   color: var(--ink-peak);
 }
 
 .pf-specimen-drawer-summary {
-  margin: 10px 0 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 300;
-  line-height: 1.7;
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
   color: var(--ink-primary);
 }
 
 .pf-specimen-drawer-actions {
   margin-top: 20px;
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid var(--hairline);
   display: flex;
   flex-wrap: wrap;
@@ -1010,15 +911,274 @@ button {
 }
 
 /* ============================================================
-   IDENTITY / DIRECT CONTACT STRIP & SUBPAGE HELPERS
+   BOLD, UNMISSABLE CONTACT & RESUME CREDENTIALS SHOWCASE
+   ============================================================ */
+
+.pf-contact-showcase {
+  position: relative;
+  background: radial-gradient(
+      ellipse 80% 50% at 50% 0%,
+      rgba(255, 255, 255, 0.06) 0%,
+      transparent 70%
+    ),
+    var(--bg-void);
+  border-top: 1px solid var(--hairline-mid);
+}
+
+.pf-contact-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.pf-contact-eyebrow {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ink-secondary);
+}
+
+.pf-contact-headline {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(44px, 6.5vw, 88px);
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  color: var(--ink-peak);
+}
+
+.pf-contact-lead {
+  margin: 0;
+  max-width: 620px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+.pf-contact-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pf-btn-lg {
+  padding: 14px 24px !important;
+  font-size: 11px !important;
+  border-radius: 999px;
+}
+
+.pf-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-peak);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.pf-btn-outline:hover {
+  background: var(--ink-peak);
+  color: var(--bg-void);
+}
+
+.pf-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 40px;
+}
+
+@media (max-width: 1080px) {
+  .pf-contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .pf-contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-contact-card {
+  padding: 22px;
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    rgba(28, 28, 34, 0.85) 0%,
+    rgba(13, 13, 17, 0.92) 100%
+  );
+  border: 1px solid var(--hairline-mid);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.pf-contact-card:hover {
+  border-color: var(--ink-peak);
+  transform: translateY(-3px);
+}
+
+.pf-contact-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pf-contact-card-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink-secondary);
+}
+
+.pf-copy-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-mid);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--ink-primary);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pf-copy-btn:hover {
+  background: var(--ink-peak);
+  color: var(--bg-void);
+}
+
+.pf-contact-card-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-peak);
+  word-break: break-word;
+}
+
+.pf-contact-card-action {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ink-secondary);
+}
+
+.pf-contact-card:hover .pf-contact-card-action {
+  color: var(--ink-peak);
+}
+
+/* Resume Strip */
+.pf-resume-strip {
+  margin-top: 56px;
+  padding-top: 44px;
+  border-top: 1px solid var(--hairline);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 48px;
+}
+
+@media (max-width: 900px) {
+  .pf-resume-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-resume-label {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink-muted);
+}
+
+.pf-resume-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--ink-peak);
+}
+
+.pf-resume-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.pf-resume-links {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+}
+
+.pf-resume-status {
+  color: var(--ink-peak);
+  font-weight: 500;
+}
+
+.pf-resume-skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 600px) {
+  .pf-resume-skills {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pf-skill-tag {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-primary);
+}
+
+/* ============================================================
+   SHARED LAYOUT & SUBPAGE HELPERS
    ============================================================ */
 
 .pf-main {
   position: relative;
   z-index: 10;
-  max-width: 1440px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 72px clamp(20px, 4vw, 52px) 96px;
+  padding: 84px clamp(20px, 4vw, 52px) 96px;
 }
 
 .pf-main-full {
@@ -1027,84 +1187,26 @@ button {
   width: 100%;
 }
 
-.pf-section-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--hairline);
-  margin-bottom: 32px;
-}
-
-.pf-section-index {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  margin: 0 0 8px;
-}
-
-.pf-section-title {
-  font-family: var(--font-mono);
-  font-size: clamp(22px, 2.8vw, 36px);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin: 0;
-  color: var(--ink-peak);
-}
-
-.pf-open-infographics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px;
-}
-
-@media (max-width: 960px) {
-  .pf-open-infographics {
-    grid-template-columns: 1fr;
-  }
-}
-
-.pf-open-col {
-  border-top: 1px solid var(--hairline);
-  padding-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.pf-open-label {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
 .pf-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 9px 16px;
+  padding: 10px 18px;
+  border-radius: 999px;
   background: var(--ink-peak);
   color: var(--bg-void);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .pf-btn-primary:hover {
-  opacity: 0.82;
+  opacity: 0.88;
+  transform: translateY(-1px);
 }
 
 .pf-btn-ghost {
@@ -1113,42 +1215,32 @@ button {
   justify-content: center;
   gap: 8px;
   padding: 8px 0;
-  color: var(--ink-primary);
+  color: var(--ink-peak);
   border-bottom: 1px solid var(--hairline-strong);
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.pf-btn-ghost:hover {
-  color: var(--ink-peak);
-  border-color: var(--ink-peak);
 }
 
 .pf-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 0;
-  border-bottom: 1px solid var(--hairline-mid);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-mid);
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-secondary);
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.pf-chip:hover {
-  color: var(--ink-peak);
-  border-color: var(--ink-peak);
+  color: var(--ink-primary);
 }
 
 .pf-panel {
   border-top: 1px solid var(--hairline-mid);
-  padding: 18px 0;
+  padding: 20px 0;
 }
 
 .pf-detail-grid {
@@ -1167,7 +1259,7 @@ button {
 
 .pf-sticky-rail {
   position: sticky;
-  top: 72px;
+  top: 76px;
   display: grid;
   gap: 20px;
 }
@@ -1176,62 +1268,57 @@ button {
 .pf-textarea,
 .pf-select {
   width: 100%;
-  padding: 10px 0;
-  border: none;
-  border-bottom: 1px solid var(--hairline-mid);
-  background: transparent;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline-mid);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
   color: var(--ink-peak);
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 300;
+  font-size: 13px;
   outline: none;
 }
 
 .pf-input:focus,
 .pf-textarea:focus,
 .pf-select:focus {
-  border-bottom-color: var(--ink-peak);
+  border-color: var(--ink-peak);
 }
 
 .pf-markdown {
-  color: var(--ink-secondary);
-  line-height: 1.8;
-  font-size: 13.5px;
-  font-weight: 300;
+  color: var(--ink-primary);
+  line-height: 1.78;
+  font-size: 15px;
 }
 
 .pf-markdown h1,
 .pf-markdown h2,
 .pf-markdown h3 {
-  font-family: var(--font-mono);
-  font-weight: 600;
   color: var(--ink-peak);
   margin-top: 1.8em;
-  letter-spacing: 0.06em;
 }
 
 .pf-markdown code {
-  background: rgba(255, 255, 255, 0.06);
-  padding: 2px 5px;
+  font-family: var(--font-mono);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
   color: var(--ink-peak);
 }
 
 .pf-markdown pre {
   background: var(--bg-plate);
-  border-left: 1px solid var(--hairline-mid);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
   padding: 16px;
   overflow-x: auto;
 }
 
-.pf-markdown a {
-  color: var(--ink-peak);
-  border-bottom: 1px solid var(--hairline-strong);
-}
-
 .pf-lang-bar {
   display: flex;
-  height: 3px;
+  height: 4px;
   background: var(--hairline);
+  border-radius: 999px;
+  overflow: hidden;
   gap: 2px;
 }
 
@@ -1240,8 +1327,8 @@ button {
   position: fixed;
   inset: 0;
   z-index: 5000;
-  background: rgba(5, 5, 5, 0.86);
-  backdrop-filter: blur(12px);
+  background: rgba(5, 5, 7, 0.86);
+  backdrop-filter: blur(14px);
   display: grid;
   place-items: start center;
   padding-top: 14vh;
@@ -1249,9 +1336,9 @@ button {
 
 .pf-cmdk-modal {
   width: min(620px, 92vw);
-  border-top: 1px solid var(--hairline-strong);
-  border-bottom: 1px solid var(--hairline-strong);
-  background: var(--bg-void);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  background: var(--bg-plate);
   overflow: hidden;
 }
 
@@ -1269,12 +1356,11 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
+  padding: 11px 16px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 300;
+  font-size: 12px;
   text-align: left;
-  color: var(--ink-secondary);
+  color: var(--ink-primary);
 }
 
 .pf-cmdk-item:hover,
@@ -1292,26 +1378,25 @@ button {
 }
 
 .pf-footer-inner {
-  max-width: 1440px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 22px clamp(20px, 4vw, 52px);
+  padding: 24px clamp(20px, 4vw, 52px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 300;
+  font-size: 10.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
 }
 
 .pf-footer-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 20px;
 }
 
 .pf-footer-link:hover {
@@ -1324,29 +1409,31 @@ button {
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   margin: 0 0 10px;
 }
 
 .pf-hero-title {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: clamp(28px, 4vw, 54px);
-  line-height: 1.02;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(32px, 4.5vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   margin: 0 0 14px;
   color: var(--ink-peak);
 }
 
 .pf-telemetry-panel {
-  border-top: 1px solid var(--hairline-mid);
-  padding: 18px 0;
+  border: 1px solid var(--hairline-mid);
+  border-radius: 12px;
+  padding: 18px 20px;
+  background: rgba(18, 18, 22, 0.72);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   display: grid;
   gap: 10px;
 }
@@ -1366,10 +1453,10 @@ button {
 }
 
 .pf-telemetry-label {
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  font-size: 10px;
 }
 
 .pf-telemetry-val {
@@ -1381,16 +1468,17 @@ button {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-primary);
+  color: var(--ink-peak);
 }
 
 .pf-pulse-dot {
   display: inline-block;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   background: var(--ink-peak);
 }
@@ -1398,12 +1486,14 @@ button {
 .pf-matrix-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 32px;
+  gap: 24px;
 }
 
 .pf-matrix-card {
-  border-top: 1px solid var(--hairline);
-  padding-top: 18px;
+  border: 1px solid var(--hairline-mid);
+  border-radius: 14px;
+  padding: 20px;
+  background: rgba(18, 18, 22, 0.72);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1411,20 +1501,17 @@ button {
 }
 
 .pf-card-title {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 20px;
+  font-weight: 500;
   margin: 0;
+  color: var(--ink-peak);
 }
 
 .pf-card-tagline {
-  font-size: 12px;
-  font-weight: 300;
+  font-size: 13px;
   color: var(--ink-secondary);
   margin: 6px 0 0;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .pf-card-actions {
@@ -1435,8 +1522,8 @@ button {
   padding-top: 12px;
   border-top: 1px solid var(--hairline);
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -1445,8 +1532,7 @@ button {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 300;
+  font-size: 12px;
 }
 
 .pf-table th,
@@ -1454,14 +1540,15 @@ button {
 .pf-ledger th,
 .pf-ledger td {
   text-align: left;
-  padding: 11px 10px;
+  padding: 12px 10px;
   border-bottom: 1px solid var(--hairline);
+  color: var(--ink-primary);
 }
 
 .pf-table th,
 .pf-ledger th {
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   text-transform: uppercase;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.14em;
 }

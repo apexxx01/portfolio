@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ScrambleText } from "@/components/scramble-text";
 import {
   isSoundEnabled,
   playClick,
@@ -18,11 +17,10 @@ interface SiteHeaderProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "CORTEX" },
+  { href: "/", label: "HOME" },
   { href: "/projects", label: "ARCHIVE" },
   { href: "/writing", label: "WRITING" },
-  { href: "/about", label: "DOSSIER" },
-  { href: "/contact", label: "CONTACT" },
+  { href: "/about", label: "ABOUT" },
 ];
 
 export function SiteHeader({
@@ -32,28 +30,9 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const pathname = usePathname();
   const [sfxOn, setSfxOn] = useState(true);
-  const [istTime, setIstTime] = useState("");
 
   useEffect(() => {
     setSfxOn(isSoundEnabled());
-
-    const updateClock = () => {
-      try {
-        const fmt = new Intl.DateTimeFormat("en-IN", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-        }).format(new Date());
-        setIstTime(`${fmt} IST`);
-      } catch {
-        setIstTime("BLR");
-      }
-    };
-    updateClock();
-    const id = window.setInterval(updateClock, 1000);
-    return () => window.clearInterval(id);
   }, []);
 
   const toggleSound = () => {
@@ -68,30 +47,19 @@ export function SiteHeader({
     window.dispatchEvent(new CustomEvent("pf:open-cmdk"));
   };
 
-  const replayIntro = () => {
-    playClick();
-    window.dispatchEvent(new CustomEvent("pf:replay-intro"));
-  };
-
   return (
     <header data-region="header" className="pf-header">
       <div className="pf-header-inner">
         <Link
           href="/"
           className="pf-brand"
-          data-cursor="ROOT"
+          data-cursor="HOME"
           onClick={() => playClick()}
         >
-          <span className="pf-brand-mark" aria-hidden="true">
-            A
-          </span>
-          <span>APEX // SHRIDHAR RAIKAR</span>
-          <span className="pf-brand-meta">
-            [BLR · {istTime || "IST"}]
-          </span>
+          <span>SHRIDHAR H RAIKAR</span>
         </Link>
 
-        <nav aria-label="Primary" data-nav="primary" style={{ height: "100%" }}>
+        <nav aria-label="Primary" data-nav="primary">
           <ul className="pf-nav-list">
             {NAV_ITEMS.map((item) => {
               const active =
@@ -99,16 +67,16 @@ export function SiteHeader({
                   ? pathname === "/"
                   : pathname.startsWith(item.href);
               return (
-                <li key={item.href} style={{ height: "100%" }}>
+                <li key={item.href}>
                   <Link
                     href={item.href}
                     className="pf-nav-link"
                     data-active={String(active)}
-                    data-cursor="GOTO"
+                    data-cursor="OPEN"
                     onMouseEnter={() => playHoverTick()}
                     onClick={() => playClick()}
                   >
-                    <ScrambleText text={item.label} />
+                    {item.label}
                   </Link>
                 </li>
               );
@@ -120,8 +88,7 @@ export function SiteHeader({
           <a
             href="/api/v1/status"
             className="pf-hud-btn"
-            title="Live link health status JSON"
-            data-cursor="STATUS"
+            title="Live site status"
             onClick={() => playClick()}
           >
             <span className="pf-status-glyph" data-state={overallHealth} />
@@ -135,18 +102,9 @@ export function SiteHeader({
             className="pf-hud-btn"
             data-active={String(sfxOn)}
             onClick={toggleSound}
-            title="Toggle procedural mechanical audio"
+            title="Toggle sound effects"
           >
             SFX:{sfxOn ? "ON" : "OFF"}
-          </button>
-
-          <button
-            type="button"
-            className="pf-hud-btn"
-            onClick={replayIntro}
-            title="Replay anatomical CNS boot sequence"
-          >
-            BOOT
           </button>
 
           <button
@@ -157,6 +115,15 @@ export function SiteHeader({
           >
             ⌘K
           </button>
+
+          <Link
+            href={pathname === "/" ? "#contact" : "/contact"}
+            className="pf-nav-contact-cta"
+            data-cursor="CONTACT"
+            onClick={() => playClick()}
+          >
+            CONTACT ↗
+          </Link>
         </div>
       </div>
     </header>

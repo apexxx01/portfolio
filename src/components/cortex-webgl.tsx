@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { AsciiTitle } from "@/components/ascii-title";
 import type { PublicProject } from "@/lib/data/projects";
 import { drawProjectArtwork } from "@/lib/project-art";
 import {
@@ -14,23 +13,16 @@ import {
   playSpiralSnap,
 } from "@/lib/sound";
 
-type ShaderMode = 0 | 1 | 2; // 0 = GLSL ASCII, 1 = BAYER DITHER, 2 = PURE NEURAL 3D
+type ShaderMode = 0 | 1 | 2; // 0 = ASCII, 1 = DITHER, 2 = 3D
+type ConceptMode = "neural" | "singularity" | "monolith";
 
 interface CortexWebGLProps {
   projects: PublicProject[];
   profileName: string;
-  profileHandle: string;
   profileLocation: string;
-  healthyCount: number;
-  totalMonitored: number;
 }
 
 const ASCII_RAMP = " .,:;i1tfLCG08@#";
-
-const APEX_ASCII_WORDMARK = [
-  " ▄▀█ █▀█ █▀▀ ▀▄▀",
-  " █▀█ █▀▀ ██▄ █ █",
-].join("\n");
 
 function createAsciiAtlasTexture(): THREE.CanvasTexture {
   const glyphCount = ASCII_RAMP.length;
@@ -64,91 +56,108 @@ function createAsciiAtlasTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Rich, bespoke monochrome specimen plate with unique procedural generative art
- * per project (no dead name-tag rectangles).
+ * Compact, luminous smoked-glass project card texture (NOT a solid dead black box).
+ * Shows real resume tagline, stack, generative monochrome art, and crisp typography.
  */
-function createSpecimenPlateTexture(
+function createGlassProjectCardTexture(
   project: PublicProject,
   index: number,
   total: number,
 ): THREE.CanvasTexture {
-  const w = 800;
-  const h = 520;
+  const w = 780;
+  const h = 490;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // Deep matte obsidian substrate
-    ctx.fillStyle = "rgba(8, 8, 8, 0.94)";
+    // Translucent smoked-glass gradient backing (lets 3D glow bleed softly behind)
+    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+    bgGrad.addColorStop(0, "rgba(26, 26, 30, 0.84)");
+    bgGrad.addColorStop(0.5, "rgba(12, 12, 15, 0.88)");
+    bgGrad.addColorStop(1, "rgba(22, 22, 26, 0.84)");
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Top procedural monochrome generative artwork viewport (takes upper 58% of plate)
-    drawProjectArtwork(ctx, project.slug, 20, 48, w - 40, 266, index * 0.65);
+    // Subtle top diagonal light reflection across the glass
+    const sheen = ctx.createLinearGradient(0, 0, w * 0.7, h * 0.45);
+    sheen.addColorStop(0, "rgba(255, 255, 255, 0.14)");
+    sheen.addColorStop(1, "rgba(255, 255, 255, 0.0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, w, h * 0.48);
 
-    // Subtle hairline frame + crisp white corner registration brackets
-    ctx.strokeStyle = "rgba(232, 232, 228, 0.24)";
-    ctx.lineWidth = 1.5;
+    // Bespoke procedural monochrome artwork window
+    drawProjectArtwork(ctx, project.slug, 22, 54, w - 44, 210, index * 0.65);
+
+    // Crisp luminous glass border
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+    ctx.lineWidth = 2;
     ctx.strokeRect(2, 2, w - 4, h - 4);
 
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 3;
-    const b = 22;
-    ctx.beginPath();
-    ctx.moveTo(2, b); ctx.lineTo(2, 2); ctx.lineTo(b, 2);
-    ctx.moveTo(w - b, 2); ctx.lineTo(w - 2, 2); ctx.lineTo(w - 2, b);
-    ctx.moveTo(2, h - b); ctx.lineTo(2, h - 2); ctx.lineTo(b, h - 2);
-    ctx.moveTo(w - b, h - 2); ctx.lineTo(w - 2, h - 2); ctx.lineTo(w - 2, h - b);
-    ctx.stroke();
-
-    // Top micro-telemetry strip above artwork
-    ctx.fillStyle = "#9e9e98";
-    ctx.font = '400 18px "IBM Plex Mono", monospace';
+    // Top-bar index + status
+    ctx.fillStyle = "#d0d0ca";
+    ctx.font = '500 18px "IBM Plex Mono", monospace';
     ctx.fillText(
-      `SPECIMEN ${String(index + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}  //  ${project.slug.toUpperCase()}`,
-      22,
-      32,
+      `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
+      24,
+      34,
     );
 
-    const status = `${project.isLive ? "● " : "○ "}${project.effectiveStatus.toUpperCase()}`;
+    const status = project.isLive
+      ? "● LIVE"
+      : project.effectiveStatus.toUpperCase();
     const sw = ctx.measureText(status).width;
-    ctx.fillStyle = project.isLive ? "#ffffff" : "#80807a";
-    ctx.fillText(status, w - 22 - sw, 32);
+    ctx.fillStyle = project.isLive ? "#ffffff" : "#b0b0aa";
+    ctx.fillText(status, w - 24 - sw, 34);
 
-    // Project Title in crisp IBM Plex Mono uppercase
+    // Crisp Project Title
     ctx.fillStyle = "#ffffff";
-    const titleSize = project.title.length > 15 ? 36 : 44;
+    const titleSize = project.title.length > 15 ? 36 : 42;
     ctx.font = `600 ${titleSize}px "IBM Plex Mono", monospace`;
-    ctx.fillText(project.title.toUpperCase(), 24, 372, w - 48);
+    ctx.fillText(project.title, 24, 316, w - 48);
 
-    // Hackathon / Event line
-    ctx.fillStyle = "#a2a29c";
-    ctx.font = '300 19px "IBM Plex Mono", monospace';
-    const sub = project.hackathon
-      ? `▸ ${project.hackathon.toUpperCase()}`
-      : `▸ /PROJECTS/${project.slug.toUpperCase()}`;
-    ctx.fillText(sub, 24, 412, w - 48);
+    // Real tagline (2 crisp lines, bright & completely readable)
+    ctx.fillStyle = "#d8d8d2";
+    ctx.font = '400 19px "IBM Plex Mono", monospace';
+    const words = project.tagline.split(" ");
+    let line1 = "";
+    let line2 = "";
+    for (const word of words) {
+      if ((line1 + " " + word).trim().length <= 54) {
+        line1 = (line1 + " " + word).trim();
+      } else if ((line2 + " " + word).trim().length <= 54) {
+        line2 = (line2 + " " + word).trim();
+      }
+    }
+    ctx.fillText(line1, 24, 356, w - 48);
+    if (line2) {
+      ctx.fillText(line2, 24, 384, w - 48);
+    }
 
-    // Bottom hairline & micro-actions
-    ctx.strokeStyle = "rgba(232, 232, 228, 0.16)";
+    // Bottom divider + tech stack + CTA
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(24, 444);
-    ctx.lineTo(w - 24, 444);
+    ctx.moveTo(24, 414);
+    ctx.lineTo(w - 24, 414);
     ctx.stroke();
 
-    ctx.fillStyle = "#d8d8d2";
-    ctx.font = '400 18px "IBM Plex Mono", monospace';
-    ctx.fillText(
-      project.featured ? "★ CORE NODE" : "ARCHIVE NODE",
-      24,
-      484,
-    );
-    const cta = project.liveUrl ? "[ INSPECT / LAUNCH ↗ ]" : "[ OPEN DOSSIER → ]";
+    const stackText = (
+      project.techStack.length > 0 ? project.techStack : project.tags
+    )
+      .slice(0, 3)
+      .join(" · ")
+      .toUpperCase();
+    ctx.fillStyle = "#bcbcb6";
+    ctx.font = '400 16px "IBM Plex Mono", monospace';
+    ctx.fillText(stackText || "PROJECT", 24, 452, w - 210);
+
+    const cta = project.liveUrl ? "VIEW PROJECT ↗" : "DETAILS →";
     const cw = ctx.measureText(cta).width;
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(cta, w - 24 - cw, 484);
+    ctx.font = '600 17px "IBM Plex Mono", monospace';
+    ctx.fillText(cta, w - 24 - cw, 452);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -159,27 +168,9 @@ function createSpecimenPlateTexture(
   return tex;
 }
 
-/**
- * Builds a volumetric, sculpted 3D anatomical Human Brain + Central Nervous System:
- * - Sculpted dual cerebral hemispheres with deep gyri/sulci ridge folds + custom Fresnel/scanline GLSL shader
- * - Sculpted striated cerebellum lobes
- * - 3D TubeGeometry brainstem + S-curved spinal cord + 24 vertebral rings + 18-level bilateral 3D nerve root tubes
- * - Outer topographic contour wireframe + 2,600 synaptic particles + 140 traveling action-potential pulses
- * - 3 stereotactic gimbal rings with degree ticks
- */
-function buildSculptedNeuralCns(): {
-  group: THREE.Group;
-  cortexMat: THREE.ShaderMaterial;
-  sparkMat: THREE.ShaderMaterial;
-  pulsePoints: THREE.Points;
-  pulsePhases: Float32Array;
-  pulsePaths: THREE.CatmullRomCurve3[];
-  rings: THREE.Group;
-} {
-  const group = new THREE.Group();
-
-  // Custom Volumetric Anatomical Rim + Directional + Neural Scan-Wave GLSL Shader
-  const cortexMat = new THREE.ShaderMaterial({
+/** Shared high-contrast volumetric rim + scanline GLSL material */
+function createSculptMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
       uVelocity: { value: 0 },
@@ -188,10 +179,8 @@ function buildSculptedNeuralCns(): {
       varying vec3 vNormal;
       varying vec3 vViewPos;
       varying vec3 vWorldPos;
-      varying float vElevation;
 
       void main() {
-        vElevation = length(position);
         vec4 worldPos = modelMatrix * vec4(position, 1.0);
         vWorldPos = worldPos.xyz;
         vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
@@ -206,301 +195,312 @@ function buildSculptedNeuralCns(): {
       varying vec3 vNormal;
       varying vec3 vViewPos;
       varying vec3 vWorldPos;
-      varying float vElevation;
 
       void main() {
         vec3 N = normalize(vNormal);
         vec3 V = normalize(vViewPos);
-
-        // Dual key + rim anatomical studio lighting for crisp gyri/sulci relief
         vec3 L1 = normalize(vec3(0.65, 0.85, 0.72));
         vec3 L2 = normalize(vec3(-0.75, -0.25, 0.55));
         float diff1 = max(dot(N, L1), 0.0);
         float diff2 = max(dot(N, L2), 0.0) * 0.42;
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.1);
 
-        // Sharp Fresnel edge highlight so silhouettes blaze cleanly in ASCII/Dither modes
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+        float scanA = exp(-pow(fract(vWorldPos.y * 0.22 - uTime * 0.34) - 0.5, 2.0) * 90.0);
+        float contour = smoothstep(0.76, 1.0, abs(sin(vWorldPos.y * 14.0 + vWorldPos.x * 7.0)));
 
-        // Dual traveling neural scan bands sweeping vertically through brain & spine
-        float scanA = exp(-pow(fract(vWorldPos.y * 0.22 - uTime * 0.32) - 0.5, 2.0) * 95.0);
-        float scanB = exp(-pow(fract(vWorldPos.y * 0.14 + uTime * 0.2) - 0.5, 2.0) * 65.0);
-
-        // Micro cortical contour ridges
-        float contour = smoothstep(0.75, 1.0, abs(sin(vWorldPos.y * 16.0 + vWorldPos.x * 8.0)));
-
-        float luma = 0.08
+        float luma = 0.09
           + diff1 * 0.62
           + diff2 * 0.28
-          + fresnel * 0.78
-          + scanA * (0.45 + min(0.5, abs(uVelocity) * 0.35))
-          + scanB * 0.22
+          + fresnel * 0.82
+          + scanA * (0.42 + min(0.5, abs(uVelocity) * 0.35))
           + contour * 0.08;
 
         luma = clamp(luma, 0.04, 1.0);
-        gl_FragColor = vec4(vec3(luma * 0.96, luma * 0.96, luma * 0.93), 1.0);
+        gl_FragColor = vec4(vec3(luma * 0.97, luma * 0.97, luma * 0.95), 1.0);
       }
     `,
   });
+}
 
-  // 1) Sculpted Dual Cerebral Hemispheres (high-res gyri/sulci ridge displacement)
+/** CONCEPT 01: Sculpted 3D Anatomical Brain + Spine */
+function buildNeuralRig(sculptMat: THREE.ShaderMaterial) {
+  const group = new THREE.Group();
+
   const buildHemisphere = (side: -1 | 1): THREE.Mesh => {
-    const geo = new THREE.SphereGeometry(1.0, 88, 60);
+    const geo = new THREE.SphereGeometry(1.0, 84, 56);
     const pos = geo.attributes.position as THREE.BufferAttribute;
-
     for (let i = 0; i < pos.count; i += 1) {
       let x = pos.getX(i);
       let y = pos.getY(i);
       let z = pos.getZ(i);
-
-      // Authentic human cerebral proportions (A-P elongated, arched dome, temporal lobe bulge)
       x *= 0.92;
       y *= 1.06;
       z *= 1.54;
-
-      // Flatten medial longitudinal fissure cleanly
-      if (side * x < 0) {
-        x *= 0.16;
-      }
-
-      // Frontal pole curve & temporal lobe lateral protrusion
+      if (side * x < 0) x *= 0.16;
       if (z > 0.35) x *= 0.9;
       if (y < -0.1 && z > -0.45 && z < 0.68) {
         x *= 1.16;
         y -= 0.16;
       }
-      if (y < -0.58) {
-        y = -0.58 + (y + 0.58) * 0.3;
-      }
+      if (y < -0.58) y = -0.58 + (y + 0.58) * 0.3;
 
-      // Deep domain-warped gyri/sulci ridge folding (sharp valleys, puffed crowns!)
       const warp = Math.sin(x * 4.5 + z * 3.8) * 0.35;
       const ridge1 = 1.0 - Math.abs(Math.sin(x * 7.2 + z * 5.6 + warp));
       const ridge2 = 1.0 - Math.abs(Math.cos(y * 7.8 - z * 6.2 - warp));
-      const fine = Math.sin(z * 14.0 + y * 11.0 + x * 9.0) * 0.5 + 0.5;
-
       const displacement =
-        Math.pow(ridge1, 1.6) * 0.115 +
-        Math.pow(ridge2, 1.8) * 0.085 +
-        fine * 0.025;
-
+        Math.pow(ridge1, 1.6) * 0.115 + Math.pow(ridge2, 1.8) * 0.085;
       const r = 1.06 + displacement;
-      pos.setXYZ(i, x * r + side * 0.62, y * r + 2.35, z * r);
+      pos.setXYZ(i, x * r + side * 0.62, y * r + 2.3, z * r);
     }
-
     geo.computeVertexNormals();
-    return new THREE.Mesh(geo, cortexMat);
+    return new THREE.Mesh(geo, sculptMat);
   };
 
-  const leftHemi = buildHemisphere(-1);
-  const rightHemi = buildHemisphere(1);
-  group.add(leftHemi, rightHemi);
+  group.add(buildHemisphere(-1), buildHemisphere(1));
 
-  // Subtle topographic contour wireframe hovering 4% outside the cortex
-  const wireMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.075,
-  });
-  const wireLeft = new THREE.Mesh(leftHemi.geometry, wireMat);
-  const wireRight = new THREE.Mesh(rightHemi.geometry, wireMat);
-  wireLeft.scale.setScalar(1.045);
-  wireRight.scale.setScalar(1.045);
-  group.add(wireLeft, wireRight);
-
-  // 2) Twin Striated Cerebellum Lobes
+  // Striated cerebellum
   ([-1, 1] as const).forEach((side) => {
-    const cGeo = new THREE.SphereGeometry(0.56, 48, 32);
+    const cGeo = new THREE.SphereGeometry(0.54, 40, 28);
     const pos = cGeo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i += 1) {
       const x = pos.getX(i);
       const y = pos.getY(i);
       const z = pos.getZ(i);
-      const folia = Math.sin(y * 34.0) * 0.035;
+      const folia = Math.sin(y * 32.0) * 0.032;
       pos.setXYZ(
         i,
-        x * (1.12 + folia) + side * 0.48,
-        y * 0.72 + 1.22,
-        z * (0.9 + folia) - 0.96,
+        x * (1.12 + folia) + side * 0.46,
+        y * 0.72 + 1.2,
+        z * (0.9 + folia) - 0.94,
       );
     }
     cGeo.computeVertexNormals();
-    group.add(new THREE.Mesh(cGeo, cortexMat));
+    group.add(new THREE.Mesh(cGeo, sculptMat));
   });
 
-  // 3) Sculpted 3D Brainstem + S-Curved Spinal Cord + 24 Vertebral Discs + 18-Level Bilateral Nerve Tubes
+  // S-curved spinal cord + vertebral rings + bilateral nerves
   const spineCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 1.95, -0.18),
-    new THREE.Vector3(0, 0.95, -0.28),
-    new THREE.Vector3(0, -0.4, -0.05),
-    new THREE.Vector3(0, -1.95, 0.22),
-    new THREE.Vector3(0, -3.75, -0.12),
-    new THREE.Vector3(0, -5.7, 0.08),
+    new THREE.Vector3(0, 1.9, -0.18),
+    new THREE.Vector3(0, 0.9, -0.26),
+    new THREE.Vector3(0, -0.45, -0.05),
+    new THREE.Vector3(0, -2.0, 0.2),
+    new THREE.Vector3(0, -3.75, -0.1),
+    new THREE.Vector3(0, -5.6, 0.08),
   ]);
+  group.add(new THREE.Mesh(new THREE.TubeGeometry(spineCurve, 84, 0.19, 14, false), sculptMat));
 
-  const cordGeo = new THREE.TubeGeometry(spineCurve, 96, 0.2, 16, false);
-  group.add(new THREE.Mesh(cordGeo, cortexMat));
-
-  // Pons / medulla bulge at top of brainstem
-  const ponsGeo = new THREE.SphereGeometry(0.42, 24, 20);
-  ponsGeo.scale(1.0, 1.35, 0.95);
-  const pons = new THREE.Mesh(ponsGeo, cortexMat);
-  pons.position.set(0, 1.48, -0.22);
-  group.add(pons);
-
-  // 24 Sculpted 3D Vertebral Rings along the spine
-  const discGeo = new THREE.TorusGeometry(0.32, 0.055, 10, 28);
-  for (let i = 0; i < 24; i += 1) {
-    const t = 0.08 + (i / 23) * 0.88;
-    const pt = spineCurve.getPointAt(t);
-    const tangent = spineCurve.getTangentAt(t);
-    const ring = new THREE.Mesh(discGeo, cortexMat);
-    ring.position.copy(pt);
-    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tangent);
-    const s = 1.0 - Math.abs(t - 0.45) * 0.25;
-    ring.scale.set(s, s, 1.0);
+  const discGeo = new THREE.TorusGeometry(0.31, 0.052, 8, 24);
+  for (let i = 0; i < 22; i += 1) {
+    const t = 0.08 + (i / 21) * 0.88;
+    const ring = new THREE.Mesh(discGeo, sculptMat);
+    ring.position.copy(spineCurve.getPointAt(t));
+    ring.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0, 0, 1),
+      spineCurve.getTangentAt(t),
+    );
     group.add(ring);
   }
 
-  // Bilateral 3D Peripheral Nerve Root Tubes + Axon Pulse Paths
-  const pulsePaths: THREE.CatmullRomCurve3[] = [spineCurve];
-  for (let i = 0; i < 18; i += 1) {
-    const t = 0.1 + (i / 17) * 0.86;
+  for (let i = 0; i < 16; i += 1) {
+    const t = 0.12 + (i / 15) * 0.84;
     const origin = spineCurve.getPointAt(t);
     ([-1, 1] as const).forEach((side) => {
-      const span = 1.65 + Math.sin(t * Math.PI) * 2.1;
-      const mid = origin
-        .clone()
-        .add(new THREE.Vector3(side * span * 0.48, -0.24, 0.3));
-      const end = origin
-        .clone()
-        .add(
-          new THREE.Vector3(
-            side * span,
-            -0.78 - (i % 3) * 0.18,
-            Math.cos(i * 0.85) * 0.55,
-          ),
-        );
+      const span = 1.55 + Math.sin(t * Math.PI) * 1.9;
+      const mid = origin.clone().add(new THREE.Vector3(side * span * 0.48, -0.22, 0.28));
+      const end = origin.clone().add(new THREE.Vector3(side * span, -0.72, Math.cos(i) * 0.45));
       const curve = new THREE.CatmullRomCurve3([origin, mid, end]);
-      const nerveGeo = new THREE.TubeGeometry(curve, 18, 0.022, 6, false);
-      group.add(new THREE.Mesh(nerveGeo, cortexMat));
-      pulsePaths.push(curve);
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.02, 5, false), sculptMat));
     });
   }
 
-  // 4) 2,600 Ambient Synaptic Sparks orbiting the CNS
-  let seed = 4242;
+  group.scale.setScalar(1.18);
+  group.position.set(0, 0.2, 0);
+  return group;
+}
+
+/** CONCEPT 02: Relativistic Black Hole Singularity + Volumetric Accretion Disk + Photon Vortex */
+function buildSingularityRig() {
+  const group = new THREE.Group();
+
+  // Pitch-black Event Horizon Core
+  const horizon = new THREE.Mesh(
+    new THREE.SphereGeometry(1.45, 64, 48),
+    new THREE.MeshBasicMaterial({ color: 0x030303 }),
+  );
+  group.add(horizon);
+
+  // Blazing Photon Ring (Fresnel gravitational lensing halo around the black hole)
+  const photonHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(1.66, 64, 48),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.BackSide,
+      vertexShader: /* glsl */ `
+        varying vec3 vNormal;
+        varying vec3 vView;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vView = normalize(-mv.xyz);
+          vNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec3 vNormal;
+        varying vec3 vView;
+        void main() {
+          float rim = pow(clamp(1.0 - abs(dot(vNormal, vView)), 0.0, 1.0), 3.2);
+          gl_FragColor = vec4(vec3(1.0), rim * 1.35);
+        }
+      `,
+    }),
+  );
+  group.add(photonHalo);
+
+  // Tilted Warped Accretion Disk (3,600 spiraling relativistic particles)
+  let seed = 9001;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
-
-  const sparkPos: number[] = [];
-  const sparkSize: number[] = [];
-  for (let i = 0; i < 2600; i += 1) {
-    const theta = rand() * Math.PI * 2;
-    const r = 1.4 + rand() * 4.8;
-    const y = -6.0 + rand() * 10.5;
-    sparkPos.push(Math.cos(theta) * r, y, Math.sin(theta) * r);
-    sparkSize.push(1.4 + rand() * 2.8);
+  const diskPos: number[] = [];
+  const diskSize: number[] = [];
+  for (let i = 0; i < 3600; i += 1) {
+    const t = rand();
+    const r = 1.75 + Math.pow(t, 1.45) * 4.4;
+    const angle = rand() * Math.PI * 2;
+    const thickness = (1.0 - t) * 0.28 + 0.04;
+    const y = (rand() - 0.5) * thickness + Math.sin(angle * 2.0) * 0.14;
+    diskPos.push(Math.cos(angle) * r, y, Math.sin(angle) * r);
+    diskSize.push(1.8 + (1.0 - t) * 4.2);
   }
-  const sparkGeo = new THREE.BufferGeometry();
-  sparkGeo.setAttribute("position", new THREE.Float32BufferAttribute(sparkPos, 3));
-  sparkGeo.setAttribute("aSize", new THREE.Float32BufferAttribute(sparkSize, 1));
-  const sparkMat = new THREE.ShaderMaterial({
+  const diskGeo = new THREE.BufferGeometry();
+  diskGeo.setAttribute("position", new THREE.Float32BufferAttribute(diskPos, 3));
+  diskGeo.setAttribute("aSize", new THREE.Float32BufferAttribute(diskSize, 1));
+  const diskMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uPixelRatio: { value: 1 },
-    },
+    uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 } },
     vertexShader: /* glsl */ `
       attribute float aSize;
       uniform float uTime;
       uniform float uPixelRatio;
-      varying float vAlpha;
+      varying float vBright;
       void main() {
-        vec3 p = position;
-        p.y += sin(uTime * 0.8 + p.x * 1.3) * 0.12;
-        vAlpha = 0.25 + 0.55 * (0.5 + 0.5 * sin(uTime * 2.4 + p.y * 2.0 + p.z));
-        vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
-        gl_PointSize = aSize * uPixelRatio * (8.0 / max(1.0, -mvPos.z));
-        gl_Position = projectionMatrix * mvPos;
+        float r = length(position.xz);
+        float ang = atan(position.z, position.x) + uTime * (1.8 / max(1.2, r * 0.7));
+        vec3 p = vec3(cos(ang) * r, position.y, sin(ang) * r);
+        vBright = clamp(1.3 - (r - 1.7) * 0.22, 0.2, 1.0);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = aSize * uPixelRatio * (11.0 / max(1.0, -mv.z));
+        gl_Position = projectionMatrix * mv;
       }
     `,
     fragmentShader: /* glsl */ `
-      varying float vAlpha;
+      varying float vBright;
       void main() {
         float d = length(gl_PointCoord - vec2(0.5));
         if (d > 0.5) discard;
         float core = smoothstep(0.5, 0.05, d);
-        gl_FragColor = vec4(vec3(0.95), core * vAlpha * 0.72);
+        gl_FragColor = vec4(vec3(0.98), core * vBright * 0.92);
       }
     `,
   });
-  group.add(new THREE.Points(sparkGeo, sparkMat));
+  const diskPoints = new THREE.Points(diskGeo, diskMat);
+  diskPoints.rotation.set(0.32, 0, -0.18);
+  group.add(diskPoints);
 
-  // 5) 140 Traveling Action Potential Pulses racing along the spine & peripheral nerves
-  const pulseCount = 140;
-  const pulsePos = new Float32Array(pulseCount * 3);
-  const pulsePhases = new Float32Array(pulseCount);
-  for (let i = 0; i < pulseCount; i += 1) {
-    pulsePhases[i] = rand();
-  }
-  const pulseGeo = new THREE.BufferGeometry();
-  pulseGeo.setAttribute("position", new THREE.BufferAttribute(pulsePos, 3));
-  const pulseMat = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: 0.14,
-    transparent: true,
-    opacity: 0.96,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const pulsePoints = new THREE.Points(pulseGeo, pulseMat);
-  group.add(pulsePoints);
-
-  // 6) Three Precision Stereotactic Gimbal Rings around the Cranium
-  const rings = new THREE.Group();
-  rings.position.set(0, 2.25, 0);
+  // Relativistic Gravitationally Lensed Rings
   const ringMat = new THREE.MeshBasicMaterial({
-    color: 0xd0d0ca,
+    color: 0xffffff,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.34,
   });
   [
-    { r: 2.75, rx: Math.PI / 2.2, ry: 0.2 },
-    { r: 3.3, rx: Math.PI / 3.1, ry: -0.6 },
-    { r: 3.85, rx: Math.PI / 1.75, ry: 0.85 },
+    { r: 2.15, tube: 0.025, rx: Math.PI / 2 + 0.32, ry: -0.18 },
+    { r: 3.05, tube: 0.015, rx: Math.PI / 2 + 0.32, ry: -0.18 },
+    { r: 1.92, tube: 0.018, rx: 0.12, ry: 0.15 },
   ].forEach((cfg) => {
-    const mesh = new THREE.Mesh(
-      new THREE.TorusGeometry(cfg.r, 0.008, 6, 128),
-      ringMat,
-    );
-    mesh.rotation.set(cfg.rx, cfg.ry, 0);
-    rings.add(mesh);
+    const m = new THREE.Mesh(new THREE.TorusGeometry(cfg.r, cfg.tube, 10, 128), ringMat);
+    m.rotation.set(cfg.rx, cfg.ry, 0);
+    group.add(m);
   });
-  group.add(rings);
 
-  return { group, cortexMat, sparkMat, pulsePoints, pulsePhases, pulsePaths, rings };
+  return { group, diskMat };
 }
 
-/** Custom GLSL Shader for 3D Spiral Specimen Cards: velocity-reactive bend + live scan sheen */
+/** CONCEPT 03: Morphing Liquid-Chrome Parametric Torus-Knot Monolith + Gyro Rings */
+function buildMonolithRig(sculptMat: THREE.ShaderMaterial) {
+  const group = new THREE.Group();
+
+  const knot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(1.65, 0.42, 220, 42, 3, 5),
+    sculptMat,
+  );
+  group.add(knot);
+
+  const wire = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(1.65, 0.46, 120, 20, 3, 5),
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.14,
+    }),
+  );
+  group.add(wire);
+
+  const gyro = new THREE.Group();
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0xe8e8e4,
+    transparent: true,
+    opacity: 0.34,
+  });
+  [
+    { r: 2.85, rx: Math.PI / 2.2, ry: 0.3 },
+    { r: 3.4, rx: Math.PI / 3.4, ry: -0.7 },
+    { r: 4.0, rx: Math.PI / 1.8, ry: 0.9 },
+  ].forEach((cfg) => {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(cfg.r, 0.012, 8, 128), ringMat);
+    m.rotation.set(cfg.rx, cfg.ry, 0);
+    gyro.add(m);
+  });
+  group.add(gyro);
+
+  // Orbiting architectural monolith shards
+  const shardGeo = new THREE.OctahedronGeometry(0.14, 0);
+  for (let i = 0; i < 28; i += 1) {
+    const a = (i / 28) * Math.PI * 2;
+    const rad = 2.6 + (i % 4) * 0.55;
+    const s = new THREE.Mesh(shardGeo, sculptMat);
+    s.position.set(
+      Math.cos(a) * rad,
+      Math.sin(i * 1.7) * 2.1,
+      Math.sin(a) * rad,
+    );
+    s.scale.set(0.7, 2.2, 0.7);
+    group.add(s);
+  }
+
+  return { group, knot, wire, gyro };
+}
+
+/** Living Frosted-Glass + Liquid-Chrome Sheen Shader for the 3D Project Cards */
 const CARD_VERT = /* glsl */ `
   uniform float uVelocity;
-  uniform float uFocus;
   uniform float uHover;
   varying vec2 vUv;
 
   void main() {
     vUv = uv;
     vec3 p = position;
-    // Dynamic 3D curvature when scrolling fast — feels like a physical kinetic cinema reel
-    float curve = clamp(uVelocity * 0.26, -0.45, 0.45);
-    p.z += (p.x * p.x) * curve * 0.35;
-    p.y += sin(p.x * 1.4) * curve * 0.14;
-    p.z += uHover * 0.18;
+    float curve = clamp(uVelocity * 0.24, -0.4, 0.4);
+    p.z += (p.x * p.x) * curve * 0.32;
+    p.y += sin(p.x * 1.5) * curve * 0.12;
+    p.z += uHover * 0.22;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }
 `;
@@ -518,17 +518,17 @@ const CARD_FRAG = /* glsl */ `
     vec4 tex = texture2D(uMap, vUv);
     vec3 col = tex.rgb * uTint;
 
-    // Subtle live scanning sheen across active or hovered specimen plate
-    float scanPos = fract(uTime * 0.42);
-    float scan = exp(-pow(vUv.y - scanPos, 2.0) * 140.0) * (uFocus * 0.28 + uHover * 0.35);
-    col += vec3(scan);
+    // Animated diagonal liquid-chrome specular sweep across the frosted glass
+    float sweepCoord = vUv.x * 0.65 + vUv.y * 0.35;
+    float sweepPos = fract(uTime * 0.28);
+    float sheen = exp(-pow(sweepCoord - sweepPos, 2.0) * 65.0) * (0.14 + uFocus * 0.2 + uHover * 0.28);
+    col += vec3(sheen);
 
-    // Subtle hover rim brighten
-    float edge = max(
-      smoothstep(0.46, 0.5, abs(vUv.x - 0.5)),
-      smoothstep(0.46, 0.5, abs(vUv.y - 0.5))
-    );
-    col += vec3(edge * (uFocus * 0.22 + uHover * 0.45));
+    // Subtle glowing glass rim on active / hovered cards
+    float edgeX = smoothstep(0.45, 0.5, abs(vUv.x - 0.5));
+    float edgeY = smoothstep(0.44, 0.5, abs(vUv.y - 0.5));
+    float rim = max(edgeX, edgeY);
+    col += vec3(rim * (0.15 + uFocus * 0.32 + uHover * 0.52));
 
     gl_FragColor = vec4(col, tex.a * uOpacity);
   }
@@ -594,7 +594,7 @@ const POST_FRAG = /* glsl */ `
     if (uMode == 2) {
       vec3 c = texture2D(tDiffuse, uv).rgb;
       float val = clamp(luma(c) * 1.18 + ring * 0.4, 0.0, 1.0);
-      vec3 mono = mix(vec3(0.02, 0.02, 0.02), vec3(0.96, 0.96, 0.94), val);
+      vec3 mono = mix(vec3(0.02, 0.02, 0.025), vec3(0.97, 0.97, 0.96), val);
       gl_FragColor = vec4(mono, 1.0);
       return;
     }
@@ -603,12 +603,11 @@ const POST_FRAG = /* glsl */ `
       float c = luma(texture2D(tDiffuse, uv).rgb);
       float threshold = bayer4(floor(fragCoord * 0.5));
       float dithered = step(threshold, clamp(c * 1.24 + ring * 0.35, 0.0, 1.0));
-      vec3 mono = mix(vec3(0.02, 0.02, 0.02), vec3(0.94, 0.94, 0.91), dithered);
+      vec3 mono = mix(vec3(0.02, 0.02, 0.025), vec3(0.95, 0.95, 0.93), dithered);
       gl_FragColor = vec4(mono, 1.0);
       return;
     }
 
-    // MODE 0: High-resolution GLSL ASCII Hybrid (crisp 7px glyph quantization)
     float cell = max(6.0, uCellSize);
     vec2 cellIndex = floor(fragCoord / cell);
     vec2 cellCenterUv = (cellIndex + 0.5) * cell / uResolution;
@@ -623,8 +622,8 @@ const POST_FRAG = /* glsl */ `
     vec2 atlasUv = vec2((glyphIdx + localUv.x) / uGlyphCount, localUv.y);
     float glyphMask = texture2D(tAscii, atlasUv).r;
 
-    vec3 bg = vec3(0.02, 0.02, 0.02);
-    vec3 fg = vec3(0.95, 0.95, 0.92) * mix(0.28, 1.0, intensity);
+    vec3 bg = vec3(0.02, 0.02, 0.025);
+    vec3 fg = vec3(0.96, 0.96, 0.94) * mix(0.32, 1.0, intensity);
     vec3 color = mix(bg, fg, glyphMask * step(0.045, intensity));
     gl_FragColor = vec4(color, 1.0);
   }
@@ -632,30 +631,26 @@ const POST_FRAG = /* glsl */ `
 
 export function CortexWebGL({
   projects,
-  profileName,
-  profileHandle,
   profileLocation,
-  healthyCount,
-  totalMonitored,
 }: CortexWebGLProps) {
   const router = useRouter();
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  const [conceptMode, setConceptMode] = useState<ConceptMode>("singularity");
   const [shaderMode, setShaderMode] = useState<ShaderMode>(0);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [scrollPct, setScrollPct] = useState<number>(0);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-  const [telemetry, setTelemetry] = useState({
-    theta: "000.0",
-    vel: "0.00",
-    fps: 60,
-    eeg: "▁▂▃▂▁▂▄▆▄▂▁▂▃▂▁▂",
-    region: "FRONTAL CORTEX",
-  });
 
+  const conceptRef = useRef<ConceptMode>(conceptMode);
   const shaderModeRef = useRef<ShaderMode>(shaderMode);
+
+  useEffect(() => {
+    conceptRef.current = conceptMode;
+  }, [conceptMode]);
+
   useEffect(() => {
     shaderModeRef.current = shaderMode;
   }, [shaderMode]);
@@ -679,7 +674,6 @@ export function CortexWebGL({
     [projects, activeIndex],
   );
 
-  // Scroll listener driving the 600vh sticky runway
   useEffect(() => {
     const updateScroll = () => {
       const runway = runwayRef.current;
@@ -723,36 +717,39 @@ export function CortexWebGL({
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
-    renderer.setClearColor(0x050505, 1);
+    renderer.setClearColor(0x050506, 1);
     renderer.autoClear = false;
 
-    const cnsScene = new THREE.Scene();
-    const spiralScene = new THREE.Scene();
+    const centerpieceScene = new THREE.Scene();
+    const cardsScene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 100);
-    camera.position.set(0, 1.8, 9.2);
+    camera.position.set(0, 1.2, 9.6);
 
-    const cns = buildSculptedNeuralCns();
-    if (cns.sparkMat.uniforms.uPixelRatio) {
-      cns.sparkMat.uniforms.uPixelRatio.value = dpr;
+    const sculptMat = createSculptMaterial();
+    const neuralRig = buildNeuralRig(sculptMat);
+    const singularityRig = buildSingularityRig();
+    const monolithRig = buildMonolithRig(sculptMat);
+
+    if (singularityRig.diskMat.uniforms.uPixelRatio) {
+      singularityRig.diskMat.uniforms.uPixelRatio.value = dpr;
     }
-    cns.group.scale.setScalar(1.24);
-    cns.group.position.set(0, 0.25, 0);
-    cnsScene.add(cns.group);
 
-    // Living 3D Spiral Specimen Plates (subdivided plane for smooth GLSL velocity bend)
+    centerpieceScene.add(neuralRig, singularityRig.group, monolithRig.group);
+
+    // Compact, sleek, luminous glass project cards (1.58 × 1.00 — never swallows screen)
     const spiralGroup = new THREE.Group();
-    spiralScene.add(spiralGroup);
-    const planeGeo = new THREE.PlaneGeometry(2.15, 1.4, 20, 12);
+    cardsScene.add(spiralGroup);
+    const planeGeo = new THREE.PlaneGeometry(1.58, 1.0, 20, 12);
 
     const spiralNodes = projects.map((project, idx) => {
-      const texture = createSpecimenPlateTexture(project, idx, projects.length);
+      const texture = createGlassProjectCardTexture(project, idx, projects.length);
       const material = new THREE.ShaderMaterial({
         transparent: true,
         side: THREE.DoubleSide,
         uniforms: {
           uMap: { value: texture },
-          uOpacity: { value: 0.92 },
+          uOpacity: { value: 0.94 },
           uTint: { value: 1.0 },
           uFocus: { value: 0.0 },
           uHover: { value: 0.0 },
@@ -817,27 +814,11 @@ export function CortexWebGL({
 
     let rafId = 0;
     let lastTime = performance.now();
-    let frameCount = 0;
-    let fpsAccum = 0;
-    let currentFps = 60;
-    let hudTimer = 0;
-    const eegGlyphs = "▁▂▃▄▅▆▇█";
-    const eegHistory = new Array<number>(16).fill(1);
 
     const animate = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       const elapsed = now * 0.001;
 
-      frameCount += 1;
-      fpsAccum += dt;
-      if (fpsAccum >= 0.5) {
-        currentFps = Math.round(frameCount / fpsAccum);
-        frameCount = 0;
-        fpsAccum = 0;
-      }
-
-      // Inertial smooth scroll + live velocity tracking
       const targetProgress = scrollProgressRef.current;
       const prevSmooth = smoothProgressRef.current;
       smoothProgressRef.current += (targetProgress - prevSmooth) * 0.095;
@@ -857,44 +838,56 @@ export function CortexWebGL({
         playSpiralSnap();
       }
 
-      // Update sculpted 3D CNS shaders & action-potential pulses
-      if (cns.cortexMat.uniforms.uTime) cns.cortexMat.uniforms.uTime.value = elapsed;
-      if (cns.cortexMat.uniforms.uVelocity) cns.cortexMat.uniforms.uVelocity.value = scrollVelocity;
-      if (cns.sparkMat.uniforms.uTime) cns.sparkMat.uniforms.uTime.value = elapsed;
+      const mode = conceptRef.current;
+      neuralRig.visible = mode === "neural";
+      singularityRig.group.visible = mode === "singularity";
+      monolithRig.group.visible = mode === "monolith";
 
-      if (!reducedMotion) {
-        cns.group.rotation.y = elapsed * 0.16 + progress * Math.PI * 2.6;
-        cns.rings.rotation.y = -elapsed * 0.32 - progress * 2.0;
-        cns.rings.rotation.z = Math.sin(elapsed * 0.4) * 0.14;
-
-        const pAttr = cns.pulsePoints.geometry.attributes
-          .position as THREE.BufferAttribute;
-        const speedBoost = 1 + Math.min(2.5, Math.abs(scrollVelocity) * 0.8);
-        for (let i = 0; i < cns.pulsePhases.length; i += 1) {
-          const next =
-            ((cns.pulsePhases[i] ?? 0) + dt * (0.26 + (i % 5) * 0.06) * speedBoost) % 1;
-          cns.pulsePhases[i] = next;
-          const curve = cns.pulsePaths[i % cns.pulsePaths.length];
-          if (curve) {
-            const pt = curve.getPointAt(next);
-            pAttr.setXYZ(i, pt.x, pt.y, pt.z);
-          }
-        }
-        pAttr.needsUpdate = true;
+      if (sculptMat.uniforms.uTime) sculptMat.uniforms.uTime.value = elapsed;
+      if (sculptMat.uniforms.uVelocity) sculptMat.uniforms.uVelocity.value = scrollVelocity;
+      if (singularityRig.diskMat.uniforms.uTime) {
+        singularityRig.diskMat.uniforms.uTime.value = elapsed + progress * 3.5;
       }
 
-      // Dramatic Scroll-Choreographed 3D Camera Flight down the entire CNS
-      const camYTarget = 2.45 - progress * 5.6 + (0.5 - pointerNormRef.current.y) * 0.9;
+      if (!reducedMotion) {
+        if (mode === "neural") {
+          neuralRig.rotation.y = elapsed * 0.15 + progress * Math.PI * 2.4;
+        } else if (mode === "singularity") {
+          singularityRig.group.rotation.y = elapsed * 0.12 + progress * Math.PI * 1.8;
+          singularityRig.group.rotation.z = Math.sin(elapsed * 0.25) * 0.08;
+        } else {
+          monolithRig.knot.rotation.x = elapsed * 0.22 + progress * Math.PI;
+          monolithRig.knot.rotation.y = elapsed * 0.3 + progress * Math.PI * 2;
+          monolithRig.wire.rotation.copy(monolithRig.knot.rotation);
+          monolithRig.gyro.rotation.y = -elapsed * 0.28;
+          monolithRig.gyro.rotation.x = Math.sin(elapsed * 0.35) * 0.25;
+        }
+      }
+
+      // Camera choreography tailored per concept
+      let camYTarget = (0.5 - pointerNormRef.current.y) * 0.85;
+      let lookY = 0;
+      if (mode === "neural") {
+        camYTarget += 2.3 - progress * 5.4;
+        lookY = 1.8 - progress * 5.0;
+      } else if (mode === "singularity") {
+        camYTarget += 1.05 - Math.sin(progress * Math.PI) * 0.6;
+        lookY = 0;
+      } else {
+        camYTarget += Math.sin(progress * Math.PI * 2) * 0.7;
+        lookY = 0;
+      }
+
       const camXTarget =
-        (pointerNormRef.current.x - 0.5) * 1.65 +
-        Math.sin(progress * Math.PI * 2.5) * 0.95;
-      const camZTarget = 8.9 - Math.sin(progress * Math.PI) * 1.25;
+        (pointerNormRef.current.x - 0.5) * 1.6 +
+        Math.sin(progress * Math.PI * 2) * 0.7;
+      const camZTarget = 9.4 - Math.sin(progress * Math.PI) * 0.9;
       camera.position.x += (camXTarget - camera.position.x) * 0.075;
       camera.position.y += (camYTarget - camera.position.y) * 0.075;
       camera.position.z += (camZTarget - camera.position.z) * 0.075;
-      camera.lookAt(0, 1.9 - progress * 5.2, 0);
+      camera.lookAt(0, lookY, 0);
 
-      // Raycast living 3D spiral specimen plates
+      // Raycast cards
       if (!draggingRef.current) {
         raycaster.setFromCamera(pointerNdcRef.current, camera);
         const hits = raycaster.intersectObjects(
@@ -915,47 +908,75 @@ export function CortexWebGL({
         }
       }
 
-      // Position & animate living 3D spiral plates orbiting around the sculpted CNS
+      // Arrange compact glass project cards according to the active 3D concept
       const sp = spiralPosRef.current;
-      const spiralCenterY = 1.9 - progress * 5.2;
       for (const node of spiralNodes) {
         let rel = (node.index - sp) % count;
         if (rel > count / 2) rel -= count;
         if (rel < -count / 2) rel += count;
 
         const absRel = Math.abs(rel);
-        const visible = absRel <= 4.6;
+        const visible = absRel <= 4.4;
         node.mesh.visible = visible;
         if (!visible) continue;
 
         const isHovered = node.index === lastHoveredIdx;
         node.hoverLerp += ((isHovered ? 1 : 0) - node.hoverLerp) * 0.14;
 
-        const angle = rel * 0.78;
-        const radius = 4.15;
-        const bob = Math.sin(elapsed * 1.4 + node.index * 0.9) * 0.055;
-        const x = Math.sin(angle) * radius;
-        const z = Math.cos(angle) * radius;
-        const y = spiralCenterY - rel * 1.05 + bob;
-
-        const isFocused = absRel < 0.44;
+        const bob = Math.sin(elapsed * 1.5 + node.index * 0.9) * 0.05;
         const focusAmt = Math.max(0, 1 - absRel / 0.85);
-        node.mesh.position.set(x, y, z + focusAmt * 0.65);
-        node.mesh.rotation.set(
-          -spiralVel * 0.06,
-          angle * 0.82,
-          rel * -0.03 + spiralVel * 0.03,
-        );
+        const isFocused = absRel < 0.44;
+
+        let x = 0;
+        let y = 0;
+        let z = 0;
+        let rx = 0;
+        let ry = 0;
+        let rz = 0;
+
+        if (mode === "neural") {
+          const angle = rel * 0.72;
+          const radius = 4.35;
+          x = Math.sin(angle) * radius;
+          z = Math.cos(angle) * radius + focusAmt * 0.6;
+          y = lookY - rel * 0.95 + bob;
+          rx = -spiralVel * 0.05;
+          ry = angle * 0.78;
+          rz = rel * -0.025;
+        } else if (mode === "singularity") {
+          // Relativistic tilted orbital ring around the Black Hole
+          const angle = rel * 0.62;
+          const radius = 4.65;
+          x = Math.sin(angle) * radius;
+          z = Math.cos(angle) * radius + focusAmt * 0.75;
+          y = Math.sin(angle) * -1.35 + bob;
+          rx = 0.12 - spiralVel * 0.05;
+          ry = angle * 0.72;
+          rz = -0.14 + spiralVel * 0.03;
+        } else {
+          // Sleek floating curved horizontal carousel around the Monolith
+          const angle = rel * 0.56;
+          const radius = 4.8;
+          x = Math.sin(angle) * radius;
+          z = Math.cos(angle) * radius + focusAmt * 0.85;
+          y = Math.cos(angle * 1.5) * -0.35 + bob;
+          rx = -spiralVel * 0.04;
+          ry = angle * 0.65;
+          rz = spiralVel * 0.025;
+        }
+
+        node.mesh.position.set(x, y, z);
+        node.mesh.rotation.set(rx, ry, rz);
 
         const scale =
-          (isFocused ? 1.12 : Math.max(0.68, 1 - absRel * 0.08)) +
-          node.hoverLerp * 0.08;
+          (isFocused ? 1.08 : Math.max(0.7, 1 - absRel * 0.075)) +
+          node.hoverLerp * 0.09;
         node.mesh.scale.setScalar(scale);
 
-        const depthFactor = Math.max(0.24, (Math.cos(angle) + 1) * 0.5);
+        const depthFactor = Math.max(0.28, (Math.cos(rel * 0.62) + 1) * 0.5);
         const u = node.material.uniforms;
-        if (u.uOpacity) u.uOpacity.value = isFocused ? 0.99 : Math.max(0.22, depthFactor * 0.88);
-        if (u.uTint) u.uTint.value = isFocused ? 1.0 : 0.45 + depthFactor * 0.55;
+        if (u.uOpacity) u.uOpacity.value = isFocused ? 0.98 : Math.max(0.28, depthFactor * 0.88);
+        if (u.uTint) u.uTint.value = isFocused ? 1.05 : 0.52 + depthFactor * 0.48;
         if (u.uFocus) u.uFocus.value = focusAmt;
         if (u.uHover) u.uHover.value = node.hoverLerp;
         if (u.uVelocity) u.uVelocity.value = spiralVel;
@@ -979,50 +1000,24 @@ export function CortexWebGL({
         1.0 - pulseOriginRef.current.y,
       );
 
-      // Pass 1: Render volumetric sculpted 3D CNS to offscreen target
+      // Pass 1: Render 3D centerpiece to offscreen target
       renderer.setRenderTarget(renderTarget);
       renderer.clear();
-      renderer.render(cnsScene, camera);
+      renderer.render(centerpieceScene, camera);
 
-      // Pass 2: Full-screen GLSL ASCII / Bayer Dither / Neural 3D composite
+      // Pass 2: Full-screen GLSL ASCII / Dither / 3D composite
       renderer.setRenderTarget(null);
       renderer.clear();
       renderer.render(postScene, postCamera);
 
-      // Pass 3: Render living 3D specimen plates cleanly composited in depth
+      // Pass 3: Render living glass project cards cleanly composited
       renderer.clearDepth();
-      renderer.render(spiralScene, camera);
-
-      hudTimer += dt;
-      if (hudTimer >= 0.09) {
-        hudTimer = 0;
-        const speed = Math.min(
-          1,
-          Math.abs(spiralVel) * 0.45 + pulseRef.current * 0.8 + 0.16,
-        );
-        eegHistory.shift();
-        eegHistory.push(Math.min(7, Math.floor(speed * 7.99)));
-        const deg = (((cns.group.rotation.y * 180) / Math.PI) % 360 + 360) % 360;
-        const region =
-          progress < 0.25
-            ? "FRONTAL CORTEX"
-            : progress < 0.48
-              ? "CEREBELLUM / PONS"
-              : progress < 0.76
-                ? "THORACIC SPINE"
-                : "LUMBAR PLEXUS";
-        setTelemetry({
-          theta: deg.toFixed(1).padStart(5, "0"),
-          vel: Math.abs(spiralVel).toFixed(2),
-          fps: currentFps,
-          eeg: eegHistory.map((v) => eegGlyphs[v] ?? "▁").join(""),
-          region,
-        });
-      }
+      renderer.render(cardsScene, camera);
 
       rafId = window.requestAnimationFrame(animate);
     };
 
+    void lastTime;
     rafId = window.requestAnimationFrame(animate);
 
     return () => {
@@ -1032,6 +1027,8 @@ export function CortexWebGL({
       asciiAtlas.dispose();
       planeGeo.dispose();
       postMat.dispose();
+      sculptMat.dispose();
+      singularityRig.diskMat.dispose();
       spiralNodes.forEach((n) => {
         n.texture.dispose();
         n.material.dispose();
@@ -1077,21 +1074,15 @@ export function CortexWebGL({
     }
   };
 
-  // Dynamic ASCII scroll bar (16 blocks)
-  const filledBlocks = Math.round((scrollPct / 100) * 16);
-  const asciiProgressBar =
-    "█".repeat(filledBlocks) + "░".repeat(Math.max(0, 16 - filledBlocks));
-
-  // Hero text glides smoothly with scroll
-  const heroOpacity = Math.max(0.14, 1 - scrollPct / 34);
-  const heroShift = Math.min(48, scrollPct * 1.1);
+  const heroOpacity = Math.max(0.12, 1 - scrollPct / 30);
+  const heroShift = Math.min(44, scrollPct * 1.1);
 
   return (
     <section
       ref={runwayRef}
       data-section="cortex-webgl"
       className="pf-scroll-runway"
-      aria-label="Scroll-driven 3D CNS and Living Action Spiral"
+      aria-label="Interactive 3D Portfolio Showcase"
     >
       <div
         ref={viewportRef}
@@ -1104,7 +1095,7 @@ export function CortexWebGL({
       >
         <canvas ref={canvasRef} className="pf-cortex-canvas" />
 
-        {/* TOP-LEFT: KINETIC ASCII BLOCK WORDMARK + DECODED IDENTITY + MICRO-ANNOTATIONS */}
+        {/* TOP-LEFT: CLEAN, HIGH-CONTRAST PORTFOLIO IDENTITY (ZERO SCI-FI JARGON) */}
         <div
           className="pf-hero-float"
           style={{
@@ -1112,61 +1103,42 @@ export function CortexWebGL({
             transform: `translate3d(0, -${heroShift}px, 0)`,
           }}
         >
-          <div className="pf-micro-ruler">
-            <span>▛ 00.01</span>
-            <span className="pf-micro-ruler-line" />
-            <span>{profileLocation.toUpperCase()} · 12.9716°N 77.5946°E</span>
-            <span className="pf-micro-ruler-line" />
-            <span>┃▌█▐▌┃█</span>
-          </div>
-
-          <pre className="pf-ascii-wordmark" aria-hidden="true">
-            {APEX_ASCII_WORDMARK}
-          </pre>
-
-          <div className="pf-minimal-name-row">
-            <AsciiTitle
-              as="h1"
-              text={profileName.toUpperCase()}
-              sublabel={`// ${profileHandle.toUpperCase()}`}
-              className="pf-ascii-hero-name"
-            />
-          </div>
-
-          <div className="pf-annotation-cloud">
-            <span>
-              ANATOMY <strong>{telemetry.region}</strong>
-            </span>
-            <span>
-              NODES{" "}
-              <strong>
-                {healthyCount}/{totalMonitored} LIVE
-              </strong>
-            </span>
-            <span>
-              [{asciiProgressBar}] <strong>{String(scrollPct).padStart(3, "0")}%</strong>
-            </span>
-          </div>
+          <p className="pf-hero-eyebrow">
+            {profileLocation.toUpperCase()} · BTECH CS (APPLIED AI)
+          </p>
+          <h1 className="pf-hero-display-name" data-field="name">
+            Shridhar H Raikar
+          </h1>
+          <p className="pf-hero-subtitle">
+            AI Security, Systems &amp; Spatial Web · Polaris School of Technology
+          </p>
         </div>
 
-        {/* TOP-RIGHT: LIVE SYNAPTIC TELEMETRY */}
-        <aside className="pf-float-tr" aria-hidden="true">
-          <span className="pf-eeg-inline">{telemetry.eeg}</span>
-          <span>
-            θ <strong>{telemetry.theta}°</strong> · VEL{" "}
-            <strong>{telemetry.vel}</strong> · <strong>{telemetry.fps}</strong> FPS
-          </span>
-          <span>
-            LOCK{" "}
-            <strong>
-              {String(activeIndex + 1).padStart(2, "0")}/
-              {String(count).padStart(2, "0")}
-            </strong>{" "}
-            · {hoveredSlug ? hoveredSlug.toUpperCase() : telemetry.region}
-          </span>
-        </aside>
+        {/* TOP-RIGHT: TOGGLABLE 3D CONCEPT SWITCHER */}
+        <div className="pf-concept-switcher" role="group" aria-label="3D Concept Mode">
+          {(
+            [
+              ["singularity", "01 SINGULARITY"],
+              ["neural", "02 NEURAL SPIRAL"],
+              ["monolith", "03 MONOLITH"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className="pf-mode-pill"
+              data-active={String(conceptMode === id)}
+              onClick={() => {
+                playModeSwitch();
+                setConceptMode(id);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-        {/* RIGHT EDGE HAIRLINE SCROLL VERNIER */}
+        {/* RIGHT EDGE SCROLL PROGRESS LINE */}
         <div className="pf-scroll-vernier" aria-hidden="true">
           <div
             className="pf-scroll-vernier-fill"
@@ -1174,7 +1146,7 @@ export function CortexWebGL({
           />
         </div>
 
-        {/* BOTTOM-LEFT: ACTIVE SPIRAL SPECIMEN HUD */}
+        {/* BOTTOM-LEFT: ACTIVE PROJECT SUMMARY & DIRECT ACTIONS */}
         {activeProject ? (
           <div
             className="pf-float-bl"
@@ -1182,32 +1154,23 @@ export function CortexWebGL({
             data-project-slug={activeProject.slug}
             data-project-status={activeProject.effectiveStatus}
           >
-            <div className="pf-micro-ruler" style={{ marginBottom: 4 }}>
-              <span>
-                {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                {String(count).padStart(2, "0")}
-              </span>
-              <span className="pf-micro-ruler-line" />
-              <span>{activeProject.effectiveStatus.toUpperCase()}</span>
-              {activeProject.hackathon ? (
-                <>
-                  <span className="pf-micro-ruler-line" />
-                  <span>{activeProject.hackathon.toUpperCase()}</span>
-                </>
-              ) : null}
-            </div>
-
-            <h2 className="pf-active-title">{activeProject.title.toUpperCase()}</h2>
+            <p className="pf-active-meta">
+              {String(activeIndex + 1).padStart(2, "0")} /{" "}
+              {String(count).padStart(2, "0")} ·{" "}
+              {activeProject.effectiveStatus.toUpperCase()}
+              {activeProject.hackathon ? ` · ${activeProject.hackathon}` : ""}
+            </p>
+            <h2 className="pf-active-title">{activeProject.title}</h2>
+            <p className="pf-active-tagline">{activeProject.tagline}</p>
 
             <div className="pf-inline-links">
               <Link
                 href={`/projects/${activeProject.slug}`}
                 className="pf-inline-link"
                 data-primary="true"
-                data-cursor="DOSSIER"
                 onClick={() => playClick()}
               >
-                [ INSPECT → ]
+                DETAILS →
               </Link>
               {activeProject.liveUrl && activeProject.isLive ? (
                 <a
@@ -1215,10 +1178,9 @@ export function CortexWebGL({
                   rel="noopener noreferrer"
                   className="pf-inline-link"
                   data-action="visit-live"
-                  data-cursor="LIVE"
                   onClick={() => playClick()}
                 >
-                  [ LIVE ↗ ]
+                  LIVE ↗
                 </a>
               ) : null}
               {activeProject.repoUrl ? (
@@ -1227,30 +1189,29 @@ export function CortexWebGL({
                   rel="noopener noreferrer"
                   className="pf-inline-link"
                   data-action="visit-repo"
-                  data-cursor="REPO"
                   onClick={() => playClick()}
                 >
-                  [ REPO ↗ ]
+                  GITHUB ↗
                 </a>
               ) : null}
             </div>
           </div>
         ) : null}
 
-        {/* BOTTOM-RIGHT: GLSL SHADER SWITCHER */}
+        {/* BOTTOM-RIGHT: RENDER STYLE TOGGLE */}
         <div className="pf-float-br">
-          <div className="pf-shader-tabs" role="group" aria-label="GLSL shader mode">
+          <div className="pf-shader-tabs" role="group" aria-label="Render style">
             {(
               [
-                [0, "01 ASCII"],
-                [1, "02 DITHER"],
-                [2, "03 NEURAL 3D"],
+                [0, "ASCII"],
+                [1, "DITHER"],
+                [2, "3D"],
               ] as const
             ).map(([val, label]) => (
               <button
                 key={val}
                 type="button"
-                className="pf-shader-tab"
+                className="pf-mode-pill"
                 data-active={String(shaderMode === val)}
                 onClick={() => {
                   playModeSwitch();
@@ -1261,7 +1222,7 @@ export function CortexWebGL({
               </button>
             ))}
           </div>
-          <span>SCROLL TO DESCEND CNS · DRAG OR CLICK ANY SPECIMEN</span>
+          <span className="pf-scroll-hint">SCROLL TO EXPLORE · CLICK ANY CARD</span>
         </div>
       </div>
     </section>
