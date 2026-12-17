@@ -1140,14 +1140,14 @@ export function CortexWebGL({
       >
         <canvas ref={canvasRef} className="pf-cortex-canvas" />
 
-        {/* TOP: LIVE ASCII-PARTICLE MASTHEAD — DISSOLVES & DIMS ON SCROLL */}
+        {/* TOP: LIVE BOLD ASCII-PARTICLE MASTHEAD — DISSOLVES & DIMS ON SCROLL */}
         <div className="pf-hero-float">
           <h1 className="pf-hero-display-name" data-field="name">
             <AsciiMasthead
               text="SHRIDHAR H RAIKAR"
               dissolve={heroDissolve}
-              height={128}
-              tracking={0.22}
+              height={196}
+              tracking={0.055}
             />
           </h1>
           <div className="pf-hero-meta-strip" style={{ opacity: metaOpacity }}>

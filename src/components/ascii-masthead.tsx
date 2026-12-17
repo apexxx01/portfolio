@@ -16,7 +16,7 @@ interface GlyphParticle {
 
 interface AsciiMastheadProps {
   text: string;
-  /** 0 = crisp intact ASCII particles, 1 = dispersed & barely visible */
+  /** 0 = dense bold ASCII particles, 1 = dispersed & barely visible */
   dissolve?: number;
   /** Height in px (desktop) */
   height?: number;
@@ -26,16 +26,14 @@ interface AsciiMastheadProps {
 }
 
 /**
- * Live ASCII-particle display masthead.
- * Renders tall, airy, generously spaced non-bold lettering made of luminous ASCII
- * particles (never a solid heavy white block). Supports scroll-driven particle
- * dispersion & dimming via `dissolve` (0..1) and subtle cursor-reactive shimmer.
+ * Full-width DRUK / APEX-proportioned bold maximalist display masthead
+ * rendered out of dense, living ASCII particles (never clipped, never skinny).
  */
 export function AsciiMasthead({
   text,
   dissolve = 0,
-  height = 148,
-  tracking = 0.14,
+  height = 190,
+  tracking = 0.045,
   className = "",
 }: AsciiMastheadProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -56,46 +54,57 @@ export function AsciiMasthead({
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = Math.max(320, wrap.clientWidth);
-    let h = Math.max(76, wrap.clientHeight || height);
+    let h = Math.max(110, wrap.clientHeight || height);
     let particles: GlyphParticle[] = [];
     let pointer = { x: -9999, y: -9999 };
     let rafId = 0;
 
     const sampleParticles = () => {
       w = Math.max(320, wrap.clientWidth);
-      h = Math.max(76, wrap.clientHeight || height);
+      h = Math.max(110, wrap.clientHeight || height);
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Render spaced, refined, non-bold lettering onto an offscreen canvas
+      // 1. Measure text dynamically so ZERO letters ever get clipped (even 17-char names!)
+      const fontSize = 260;
+      const fontSpec = `900 ${fontSize}px "Impact", "Arial Black", "Helvetica Neue", sans-serif`;
+      const measureCanvas = document.createElement("canvas");
+      const mctx = measureCanvas.getContext("2d");
+      if (!mctx) return;
+      mctx.font = fontSpec;
+
+      const chars = Array.from(text.toUpperCase());
+      const gap = fontSize * tracking;
+      const widths = chars.map((ch) =>
+        ch === " " ? fontSize * 0.24 : mctx.measureText(ch).width,
+      );
+      const totalWidth =
+        widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, chars.length - 1);
+
       const scratch = document.createElement("canvas");
-      scratch.width = 2400;
-      scratch.height = 360;
+      scratch.width = Math.max(600, Math.ceil(totalWidth + 160));
+      scratch.height = 380;
       const sctx = scratch.getContext("2d");
       if (!sctx) return;
 
-      const fontSize = 210;
       sctx.fillStyle = "#000000";
       sctx.fillRect(0, 0, scratch.width, scratch.height);
       sctx.fillStyle = "#ffffff";
       sctx.textBaseline = "middle";
       sctx.textAlign = "left";
-      sctx.font = `400 ${fontSize}px "Space Grotesk", "Helvetica Neue", sans-serif`;
-
-      const chars = Array.from(text.toUpperCase());
-      const gap = fontSize * tracking;
-      const widths = chars.map((ch) => sctx.measureText(ch).width);
-      const totalWidth =
-        widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, chars.length - 1);
+      sctx.font = fontSpec;
 
       let cursorX = (scratch.width - totalWidth) * 0.5;
       for (let i = 0; i < chars.length; i += 1) {
         const ch = chars[i] ?? "";
-        sctx.fillText(ch, cursorX, scratch.height * 0.52);
+        if (ch !== " ") {
+          sctx.fillText(ch, cursorX, scratch.height * 0.54);
+        }
         cursorX += (widths[i] ?? 0) + gap;
       }
 
+      // 2. Scan exact pixel bounding box so the word spans edge-to-edge cleanly
       const sData = sctx.getImageData(0, 0, scratch.width, scratch.height).data;
       let minX = scratch.width;
       let maxX = 0;
@@ -115,18 +124,11 @@ export function AsciiMasthead({
       const cropW = Math.max(1, maxX - minX + 2);
       const cropH = Math.max(1, maxY - minY + 2);
 
-      // Fit cleanly inside the banner while preserving crisp, non-bloated letter proportions
-      const padX = Math.max(18, w * 0.025);
-      const padY = Math.max(8, h * 0.1);
-      const availW = w - padX * 2;
-      const availH = h - padY * 2;
-
-      // Keep consistent slender aspect ratio across short ("ARCHIVE") & long ("SHRIDHAR H RAIKAR") titles
-      const naturalScale = Math.min(availW / cropW, availH / cropH);
-      const drawW = Math.min(availW, cropW * naturalScale * 1.15);
-      const drawH = Math.min(availH, cropH * naturalScale * 1.12);
-      const offsetX = (w - drawW) * 0.5;
-      const offsetY = (h - drawH) * 0.5;
+      // 3. Fill the ENTIRE width (edge to edge) and tall DRUK/APEX vertical height
+      const padX = Math.max(8, Math.floor(w * 0.01));
+      const padY = Math.max(4, Math.floor(h * 0.04));
+      const drawW = w - padX * 2;
+      const drawH = h - padY * 2;
 
       const off = document.createElement("canvas");
       off.width = Math.floor(w);
@@ -142,18 +144,18 @@ export function AsciiMasthead({
         minY,
         cropW,
         cropH,
-        offsetX,
-        offsetY,
+        padX,
+        padY,
         drawW,
         drawH,
       );
 
+      // Dense grid so the bold DRUK/APEX letterforms feel weighty & unmistakable
       const img = octx.getImageData(0, 0, off.width, off.height).data;
-      const step = Math.max(6, Math.min(9, Math.floor(h / 18)));
+      const step = Math.max(7, Math.min(10, Math.floor(h / 20)));
       const next: GlyphParticle[] = [];
 
-      // Deterministic pseudo-random for clean consistent scatter
-      let seed = text.length * 1337 + 42;
+      let seed = text.length * 1337 + 77;
       const rand = () => {
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
@@ -162,15 +164,15 @@ export function AsciiMasthead({
       for (let py = 0; py < off.height; py += step) {
         for (let px = 0; px < off.width; px += step) {
           const lum = img[(py * off.width + px) * 4] ?? 0;
-          if (lum > 78) {
+          if (lum > 72) {
             const ang = rand() * Math.PI * 2;
-            const spd = 28 + rand() * 140;
+            const spd = 34 + rand() * 165;
             next.push({
               x: px,
               y: py,
               vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd - (24 + rand() * 55),
-              glyphIdx: Math.floor(rand() * 5),
+              vy: Math.sin(ang) * spd - (28 + rand() * 65),
+              glyphIdx: Math.floor(rand() * 4),
               threshold: rand(),
               phase: rand() * Math.PI * 2,
             });
@@ -205,48 +207,43 @@ export function AsciiMasthead({
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const glyphSize = Math.max(7, Math.min(10, Math.floor(h / 15)));
-      ctx.font = `500 ${glyphSize}px "IBM Plex Mono", monospace`;
+      const glyphSize = Math.max(8, Math.min(12, Math.floor(h / 16)));
+      ctx.font = `700 ${glyphSize}px "IBM Plex Mono", monospace`;
 
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
         if (!p) continue;
 
-        // Progressive particle drop-off on scroll: up to 78% of particles peel off & fade away,
-        // leaving a sparse, barely-visible ghostly trace when scrolled down.
         const dropProgress =
           d <= 0.01 ? 0 : Math.max(0, (d - p.threshold * 0.62) / 0.38);
-        const isLost = p.threshold < d * 0.78;
+        const isLost = p.threshold < d * 0.8;
 
         let px = p.x;
         let py = p.y;
-        let alpha = 0.88 - d * 0.74; // dims down to ~0.14 when scrolled
+        let alpha = 0.96 - d * 0.82;
 
         if (isLost) {
-          const scatter = Math.min(1.5, dropProgress);
+          const scatter = Math.min(1.6, dropProgress);
           px += p.vx * scatter;
           py += p.vy * scatter;
-          alpha = Math.max(0, (1 - scatter * 1.15) * 0.65);
+          alpha = Math.max(0, (1 - scatter * 1.15) * 0.72);
         } else if (!reduced) {
-          // Subtle living drift
-          px += Math.sin(t * 1.6 + p.phase) * (0.5 + d * 2.5);
-          py += Math.cos(t * 1.3 + p.phase) * (0.5 + d * 2.5);
+          px += Math.sin(t * 1.7 + p.phase) * (0.45 + d * 2.4);
+          py += Math.cos(t * 1.4 + p.phase) * (0.45 + d * 2.4);
         }
 
-        // Cursor repulsion ripple
         const dx = px - pointer.x;
         const dy = py - pointer.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < 72 && dist > 0.1) {
-          const push = (1 - dist / 72) * 14;
+        if (dist < 80 && dist > 0.1) {
+          const push = (1 - dist / 80) * 16;
           px += (dx / dist) * push;
           py += (dy / dist) * push;
         }
 
         if (alpha <= 0.02) continue;
 
-        // Subtle shimmer wave across glyphs
-        const wave = Math.sin(p.x * 0.018 - t * 2.6 + p.phase);
+        const wave = Math.sin(p.x * 0.015 - t * 2.8 + p.phase);
         const gIdx = reduced
           ? p.glyphIdx
           : Math.min(
@@ -255,12 +252,12 @@ export function AsciiMasthead({
                 0,
                 p.glyphIdx +
                   Math.floor(d * 6) +
-                  (wave > 0.78 ? -1 : wave < -0.78 ? 2 : 0),
+                  (wave > 0.76 ? -1 : wave < -0.76 ? 2 : 0),
               ),
             );
 
         ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-        ctx.fillText(GLYPHS[gIdx] ?? "#", px, py);
+        ctx.fillText(GLYPHS[gIdx] ?? "@", px, py);
       }
 
       rafId = window.requestAnimationFrame(tick);

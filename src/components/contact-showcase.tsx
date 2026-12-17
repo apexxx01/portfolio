@@ -57,7 +57,7 @@ export function ContactShowcase({
       {/* DEDICATED FULL-WIDTH ASCII-PARTICLE MASTHEAD */}
       <div className="pf-section-masthead-wrap">
         <h2 className="pf-hero-display-name">
-          <AsciiMasthead text="LET'S TALK" height={124} tracking={0.24} />
+          <AsciiMasthead text="LET'S TALK" height={184} tracking={0.07} />
         </h2>
       </div>
 

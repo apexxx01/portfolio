@@ -238,7 +238,7 @@ export function InfiniteSpatialGallery({
       {/* DEDICATED NON-OVERLAPPING ARCHIVE HEADER BAND (SITS CLEANLY ABOVE GALLERY) */}
       <div className="pf-archive-header-band">
         <h2 className="pf-hero-display-name">
-          <AsciiMasthead text="ARCHIVE" height={116} tracking={0.28} />
+          <AsciiMasthead text="ARCHIVE" height={178} tracking={0.08} />
         </h2>
 
         <div className="pf-spatial-hud-bar">
