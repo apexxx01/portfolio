@@ -1150,7 +1150,6 @@ export function CortexWebGL({
               text="SHRIDHAR H RAIKAR"
               dissolve={heroDissolve}
               height={168}
-              tracking={0.055}
             />
           </h1>
           <div className="pf-hero-meta-strip" style={{ opacity: metaOpacity }}>

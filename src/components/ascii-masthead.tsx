@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const GLYPHS = ["@", "#", "8", "0", "G", "C", "L", "f", "t", "1", ";", ":", "."];
+const DEFAULT_REFERENCE_TEXT = "SHRIDHAR H RAIKAR";
 
 interface GlyphParticle {
   x: number;
@@ -14,26 +15,91 @@ interface GlyphParticle {
   phase: number;
 }
 
+interface GlyphBox {
+  canvas: HTMLCanvasElement;
+  minX: number;
+  minY: number;
+  cropW: number;
+  cropH: number;
+  isPunct: boolean;
+}
+
 interface AsciiMastheadProps {
   text: string;
+  /** Canonical reference string whose glyph scale & boldness is shared across all mastheads */
+  referenceText?: string;
   /** 0 = dense bold ASCII particles, 1 = dispersed & barely visible */
   dissolve?: number;
   /** Height in px (desktop) */
   height?: number;
-  /** Letter spacing multiplier relative to font size */
+  /** Base inter-letter tracking ratio for the reference string */
   tracking?: number;
   className?: string;
 }
 
+function measureGlyphBox(
+  ch: string,
+  fontSpec: string,
+): GlyphBox | null {
+  const size = 340;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = fontSpec;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(ch, size * 0.5, size * 0.52);
+
+  const data = ctx.getImageData(0, 0, size, size).data;
+  let minX = size;
+  let maxX = 0;
+  let minY = size;
+  let maxY = 0;
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      if ((data[(y * size + x) * 4] ?? 0) > 64) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX <= minX || maxY <= minY) return null;
+
+  return {
+    canvas: c,
+    minX,
+    minY,
+    cropW: maxX - minX + 1,
+    cropH: maxY - minY + 1,
+    isPunct: ch === "'" || ch === "." || ch === "," || ch === "’",
+  };
+}
+
 /**
- * Full-width DRUK / APEX-proportioned bold maximalist display masthead
- * rendered out of dense, living ASCII particles (never clipped, never skinny).
+ * Full-width DRUK / APEX-proportioned bold ASCII-particle display masthead.
+ * - Locks identical glyph width, height, and stroke boldness across all headings
+ *   via a shared canonical reference string ("SHRIDHAR H RAIKAR").
+ * - Normalizes every letter's vertical cap-box individually so curved letters
+ *   like 'S' never overshoot or appear taller than 'H', 'R', 'I', 'A', etc.
+ * - Justifies shorter headings ("ARCHIVE", "LET'S TALK") edge-to-edge by
+ *   expanding inter-letter spacing rather than stretching glyph thickness.
  */
 export function AsciiMasthead({
   text,
+  referenceText = DEFAULT_REFERENCE_TEXT,
   dissolve = 0,
-  height = 190,
-  tracking = 0.045,
+  height = 168,
+  tracking = 0.085,
   className = "",
 }: AsciiMastheadProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -66,69 +132,88 @@ export function AsciiMasthead({
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // 1. Measure text dynamically so ZERO letters ever get clipped (even 17-char names!)
-      const fontSize = 260;
+      const fontSize = 240;
       const fontSpec = `900 ${fontSize}px "Impact", "Arial Black", "Helvetica Neue", sans-serif`;
-      const measureCanvas = document.createElement("canvas");
-      const mctx = measureCanvas.getContext("2d");
-      if (!mctx) return;
-      mctx.font = fontSpec;
 
-      const chars = Array.from(text.toUpperCase());
-      const gap = fontSize * tracking;
-      const widths = chars.map((ch) =>
-        ch === " " ? fontSize * 0.24 : mctx.measureText(ch).width,
-      );
-      const totalWidth =
-        widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, chars.length - 1);
-
-      const scratch = document.createElement("canvas");
-      scratch.width = Math.max(600, Math.ceil(totalWidth + 160));
-      scratch.height = 380;
-      const sctx = scratch.getContext("2d");
-      if (!sctx) return;
-
-      sctx.fillStyle = "#000000";
-      sctx.fillRect(0, 0, scratch.width, scratch.height);
-      sctx.fillStyle = "#ffffff";
-      sctx.textBaseline = "middle";
-      sctx.textAlign = "left";
-      sctx.font = fontSpec;
-
-      let cursorX = (scratch.width - totalWidth) * 0.5;
-      for (let i = 0; i < chars.length; i += 1) {
-        const ch = chars[i] ?? "";
-        if (ch !== " ") {
-          sctx.fillText(ch, cursorX, scratch.height * 0.54);
+      const cache = new Map<string, GlyphBox | null>();
+      const getGlyph = (ch: string): GlyphBox | null => {
+        if (!cache.has(ch)) {
+          cache.set(ch, measureGlyphBox(ch, fontSpec));
         }
-        cursorX += (widths[i] ?? 0) + gap;
+        return cache.get(ch) ?? null;
+      };
+
+      const padX = Math.max(10, Math.floor(w * 0.012));
+      const padY = Math.max(6, Math.floor(h * 0.05));
+      const drawW = Math.max(200, w - padX * 2);
+      const drawH = Math.max(60, h - padY * 2);
+
+      // Reference flat cap height ("H") so punctuation (' . ,) scales accurately
+      const refH = getGlyph("H");
+      const refMinY = refH ? refH.minY : 40;
+      const refCapH = refH ? refH.cropH : 180;
+
+      // 1. Compute canonical horizontal glyph scale from referenceText
+      //    so SHRIDHAR H RAIKAR, ARCHIVE, and LET'S TALK share IDENTICAL
+      //    glyph width & stroke boldness.
+      const refChars = Array.from(referenceText.toUpperCase());
+      const baseGap = fontSize * tracking;
+      const baseSpace = fontSize * 0.34;
+      let refNaturalW = 0;
+      for (let i = 0; i < refChars.length; i += 1) {
+        const ch = refChars[i] ?? "";
+        if (ch === " ") {
+          refNaturalW += baseSpace;
+        } else {
+          const g = getGlyph(ch);
+          refNaturalW += g ? g.cropW : fontSize * 0.5;
+        }
+        if (i < refChars.length - 1) {
+          refNaturalW += baseGap;
+        }
       }
 
-      // 2. Scan exact pixel bounding box so the word spans edge-to-edge cleanly
-      const sData = sctx.getImageData(0, 0, scratch.width, scratch.height).data;
-      let minX = scratch.width;
-      let maxX = 0;
-      let minY = scratch.height;
-      let maxY = 0;
-      for (let sy = 0; sy < scratch.height; sy += 2) {
-        for (let sx = 0; sx < scratch.width; sx += 2) {
-          if ((sData[(sy * scratch.width + sx) * 4] ?? 0) > 64) {
-            if (sx < minX) minX = sx;
-            if (sx > maxX) maxX = sx;
-            if (sy < minY) minY = sy;
-            if (sy > maxY) maxY = sy;
+      // Parse target text into non-space tokens + inter-token weights
+      const rawChars = Array.from(text.toUpperCase());
+      const tokens: { ch: string; box: GlyphBox; gapWeightAfter: number }[] = [];
+      let pendingSpace = false;
+
+      for (const ch of rawChars) {
+        if (ch === " ") {
+          pendingSpace = true;
+          continue;
+        }
+        const box = getGlyph(ch);
+        if (!box) continue;
+        if (tokens.length > 0) {
+          const prev = tokens[tokens.length - 1];
+          if (prev) {
+            prev.gapWeightAfter = pendingSpace ? 2.25 : 1.0;
           }
         }
+        pendingSpace = false;
+        tokens.push({ ch, box, gapWeightAfter: 0 });
       }
 
-      const cropW = Math.max(1, maxX - minX + 2);
-      const cropH = Math.max(1, maxY - minY + 2);
+      if (tokens.length === 0) {
+        particles = [];
+        return;
+      }
 
-      // 3. Fill the ENTIRE width (edge to edge) and tall DRUK/APEX vertical height
-      const padX = Math.max(8, Math.floor(w * 0.01));
-      const padY = Math.max(4, Math.floor(h * 0.04));
-      const drawW = w - padX * 2;
-      const drawH = h - padY * 2;
+      // Canonical glyph scaleX from referenceText; clamp down only if target text
+      // happens to be longer than referenceText so it never clips.
+      let scaleX = drawW / Math.max(1, refNaturalW);
+      const totalGlyphNaturalW = tokens.reduce((sum, t) => sum + t.box.cropW, 0);
+      const minRequiredGap =
+        tokens.reduce((sum, t) => sum + t.gapWeightAfter, 0) * (baseGap * 0.65);
+      if ((totalGlyphNaturalW + minRequiredGap) * scaleX > drawW) {
+        scaleX = drawW / Math.max(1, totalGlyphNaturalW + minRequiredGap);
+      }
+
+      // 2. Justify edge-to-edge by distributing remaining width BETWEEN letters
+      const totalRenderedGlyphW = totalGlyphNaturalW * scaleX;
+      const remainingW = Math.max(0, drawW - totalRenderedGlyphW);
+      const totalWeight = tokens.reduce((sum, t) => sum + t.gapWeightAfter, 0);
 
       const off = document.createElement("canvas");
       off.width = Math.floor(w);
@@ -138,21 +223,52 @@ export function AsciiMasthead({
 
       octx.fillStyle = "#000000";
       octx.fillRect(0, 0, off.width, off.height);
-      octx.drawImage(
-        scratch,
-        minX,
-        minY,
-        cropW,
-        cropH,
-        padX,
-        padY,
-        drawW,
-        drawH,
-      );
 
-      // Ultra-crisp dense grid so every letterform (even 'S', 'E', 'A', 'R') reads razor-sharp
+      let cursorX = padX;
+      for (let i = 0; i < tokens.length; i += 1) {
+        const tok = tokens[i];
+        if (!tok) continue;
+        const { box } = tok;
+        const gw = box.cropW * scaleX;
+
+        if (box.isPunct) {
+          const punctH = Math.max(14, (box.cropH / refCapH) * drawH);
+          const punctY = padY + ((box.minY - refMinY) / refCapH) * drawH;
+          octx.drawImage(
+            box.canvas,
+            box.minX,
+            box.minY,
+            box.cropW,
+            box.cropH,
+            cursorX,
+            punctY,
+            gw,
+            punctH,
+          );
+        } else {
+          // Exact per-glyph vertical normalization: S, C, O, H, R, A, E all
+          // share the EXACT same top (padY) and bottom (padY + drawH) bounds.
+          octx.drawImage(
+            box.canvas,
+            box.minX,
+            box.minY,
+            box.cropW,
+            box.cropH,
+            cursorX,
+            padY,
+            gw,
+            drawH,
+          );
+        }
+
+        const slotGap =
+          totalWeight > 0 ? remainingW * (tok.gapWeightAfter / totalWeight) : 0;
+        cursorX += gw + slotGap;
+      }
+
+      // 3. Sample onto a uniform ASCII particle grid aligned cleanly to padY
       const img = octx.getImageData(0, 0, off.width, off.height).data;
-      const step = Math.max(6, Math.min(8, Math.floor(h / 24)));
+      const step = Math.max(6, Math.min(7, Math.floor(h / 24)));
       const next: GlyphParticle[] = [];
 
       let seed = text.length * 1337 + 77;
@@ -161,10 +277,13 @@ export function AsciiMasthead({
         return (seed - 1) / 2147483646;
       };
 
-      for (let py = 0; py < off.height; py += step) {
-        for (let px = 0; px < off.width; px += step) {
+      const startY = Math.max(0, padY + Math.floor(step * 0.4));
+      const endY = Math.min(off.height, padY + drawH + 1);
+
+      for (let py = startY; py < endY; py += step) {
+        for (let px = padX; px < off.width - padX + 1; px += step) {
           const lum = img[(py * off.width + px) * 4] ?? 0;
-          if (lum > 72) {
+          if (lum > 76) {
             const ang = rand() * Math.PI * 2;
             const spd = 34 + rand() * 165;
             next.push({
@@ -207,7 +326,7 @@ export function AsciiMasthead({
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const glyphSize = Math.max(8, Math.min(12, Math.floor(h / 16)));
+      const glyphSize = Math.max(8, Math.min(11, Math.floor(h / 16)));
       ctx.font = `700 ${glyphSize}px "IBM Plex Mono", monospace`;
 
       for (let i = 0; i < particles.length; i += 1) {
@@ -228,15 +347,15 @@ export function AsciiMasthead({
           py += p.vy * scatter;
           alpha = Math.max(0, (1 - scatter * 1.15) * 0.72);
         } else if (!reduced) {
-          px += Math.sin(t * 1.7 + p.phase) * (0.45 + d * 2.4);
-          py += Math.cos(t * 1.4 + p.phase) * (0.45 + d * 2.4);
+          px += Math.sin(t * 1.7 + p.phase) * (0.4 + d * 2.4);
+          py += Math.cos(t * 1.4 + p.phase) * (0.4 + d * 2.4);
         }
 
         const dx = px - pointer.x;
         const dy = py - pointer.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < 80 && dist > 0.1) {
-          const push = (1 - dist / 80) * 16;
+        if (dist < 76 && dist > 0.1) {
+          const push = (1 - dist / 76) * 15;
           px += (dx / dist) * push;
           py += (dy / dist) * push;
         }
@@ -271,7 +390,7 @@ export function AsciiMasthead({
       wrap.removeEventListener("pointermove", onMove);
       wrap.removeEventListener("pointerleave", onLeave);
     };
-  }, [text, height, tracking]);
+  }, [text, referenceText, height, tracking]);
 
   return (
     <div
