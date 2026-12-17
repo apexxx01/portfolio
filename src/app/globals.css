@@ -670,46 +670,46 @@ button {
   display: block;
 }
 
-/* Clean Compact Editorial Identity Lockup */
+/* Subtle Editorial Identity Whisper (never competes with 3D project titles) */
 .pf-hero-float {
   position: absolute;
-  top: 84px;
+  top: 78px;
   left: clamp(20px, 4vw, 52px);
   z-index: 15;
   pointer-events: none;
-  max-width: 340px;
+  max-width: 260px;
   will-change: transform, opacity;
 }
 
 .pf-hero-eyebrow {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.22em;
   color: var(--ink-muted);
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
 }
 
 .pf-hero-display-name {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(22px, 2.3vw, 32px);
-  letter-spacing: -0.025em;
-  line-height: 1.08;
-  color: var(--ink-peak);
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+  font-weight: 600;
+  font-size: clamp(15px, 1.35vw, 19px);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.84);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
 }
 
 .pf-hero-subtitle {
-  margin: 6px 0 0;
-  font-family: var(--font-sans);
-  font-size: 13px;
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
   font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--ink-secondary);
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
 }
 
 /* Top-Right Borderless 3D Concept Rail */

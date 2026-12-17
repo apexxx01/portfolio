@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { PublicProject } from "@/lib/data/projects";
 import { drawProjectArtwork } from "@/lib/project-art";
@@ -126,60 +125,67 @@ function paintGlassProjectPlate(
   ctx.fillRect(0, 0, w, h);
 
   // Pure, borderless monochrome generative graphic floating freely in space
-  drawProjectArtwork(ctx, project.slug, 36, 18, w - 72, 260, index * 0.65, {
+  drawProjectArtwork(ctx, project.slug, 36, 16, w - 72, 238, index * 0.65, {
     transparent: true,
     showGrid: false,
   });
 
-  // Single ultra-clean feathered hairline rule separating artwork from typography
-  const ruleGrad = ctx.createLinearGradient(40, 0, w - 40, 0);
+  // Single feathered hairline separating graphic from full project dossier
+  const ruleGrad = ctx.createLinearGradient(44, 0, w - 44, 0);
   ruleGrad.addColorStop(0, "rgba(255, 255, 255, 0.0)");
-  ruleGrad.addColorStop(0.12, "rgba(255, 255, 255, 0.28)");
-  ruleGrad.addColorStop(0.88, "rgba(255, 255, 255, 0.28)");
+  ruleGrad.addColorStop(0.1, "rgba(255, 255, 255, 0.30)");
+  ruleGrad.addColorStop(0.9, "rgba(255, 255, 255, 0.30)");
   ruleGrad.addColorStop(1, "rgba(255, 255, 255, 0.0)");
   ctx.strokeStyle = ruleGrad;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(40, 294);
-  ctx.lineTo(w - 40, 294);
+  ctx.moveTo(44, 266);
+  ctx.lineTo(w - 44, 266);
   ctx.stroke();
 
-  // Title + right-aligned index & live dot on the same clean baseline
+  // Full metadata line (index · status · hackathon/event)
+  const metaParts = [
+    `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
+    project.isLive ? "● LIVE" : project.effectiveStatus.toUpperCase(),
+  ];
+  if (project.hackathon) metaParts.push(project.hackathon.toUpperCase());
+  ctx.fillStyle = "rgba(210, 210, 204, 0.86)";
+  ctx.font = '500 14.5px "IBM Plex Mono", monospace';
+  ctx.fillText(metaParts.join("  ·  "), 44, 300, w - 88);
+
+  // Commanding oversized Syne project title
   ctx.fillStyle = "#ffffff";
-  const titleSize = project.title.length > 14 ? 36 : 44;
-  ctx.font = `700 ${titleSize}px "Syne", "Space Grotesk", sans-serif`;
-  ctx.fillText(project.title, 44, 344, w - 240);
+  const titleSize = project.title.length > 14 ? 46 : 58;
+  ctx.font = `800 ${titleSize}px "Syne", "Space Grotesk", sans-serif`;
+  ctx.fillText(project.title, 44, 362, w - 88);
 
-  const meta = `${String(index + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}  ${project.isLive ? "● LIVE" : project.effectiveStatus.toUpperCase()}`;
-  ctx.font = '500 15px "IBM Plex Mono", monospace';
-  const mw = ctx.measureText(meta).width;
-  ctx.fillStyle = project.isLive ? "rgba(255, 255, 255, 0.92)" : "rgba(200, 200, 194, 0.78)";
-  ctx.fillText(meta, w - 44 - mw, 340);
-
-  // Clean 2-line Space Grotesk summary
-  ctx.fillStyle = "rgba(232, 232, 226, 0.92)";
-  ctx.font = '400 18.5px "Space Grotesk", sans-serif';
+  // Full description directly on the card (no separate bottom-left bar needed)
+  ctx.fillStyle = "rgba(238, 238, 232, 0.94)";
+  ctx.font = '400 20px "Space Grotesk", sans-serif';
   const lines = wrapCanvasText(ctx, project.tagline, w - 88, 2);
   lines.forEach((line, i) => {
-    ctx.fillText(line, 44, 382 + i * 27, w - 88);
+    ctx.fillText(line, 44, 404 + i * 29, w - 88);
   });
 
-  // Minimal stack + OPEN indicator
+  // Bottom row: tech stack + inline action cues (DETAILS / LIVE / GITHUB)
   const stackText = (
     project.techStack.length > 0 ? project.techStack : project.tags
   )
     .slice(0, 3)
     .join(" / ")
     .toUpperCase();
-  ctx.fillStyle = "rgba(180, 180, 174, 0.82)";
-  ctx.font = '400 14.5px "IBM Plex Mono", monospace';
-  ctx.fillText(stackText || "PROJECT", 44, 456, w - 220);
+  ctx.fillStyle = "rgba(176, 176, 170, 0.85)";
+  ctx.font = '500 14px "IBM Plex Mono", monospace';
+  ctx.fillText(stackText || "PROJECT", 44, 496, w - 320);
 
-  const cta = project.liveUrl ? "OPEN ↗" : "DETAILS →";
-  const cw = ctx.measureText(cta).width;
+  const actions: string[] = ["DETAILS →"];
+  if (project.liveUrl && project.isLive) actions.push("LIVE ↗");
+  if (project.repoUrl) actions.push("GITHUB ↗");
+  const ctaText = actions.join("   ");
+  ctx.font = '600 14.5px "IBM Plex Mono", monospace';
+  const cw = ctx.measureText(ctaText).width;
   ctx.fillStyle = "#ffffff";
-  ctx.font = '600 15.5px "IBM Plex Mono", monospace';
-  ctx.fillText(cta, w - 44 - cw, 456);
+  ctx.fillText(ctaText, w - 44 - cw, 496);
 }
 
 function createGlassProjectCardTexture(
@@ -188,8 +194,8 @@ function createGlassProjectCardTexture(
   total: number,
 ): { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture } {
   const canvas = document.createElement("canvas");
-  canvas.width = 780;
-  canvas.height = 490;
+  canvas.width = 820;
+  canvas.height = 534;
   paintGlassProjectPlate(canvas, project, index, total);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -654,7 +660,6 @@ export function CortexWebGL({
 
   const [conceptMode, setConceptMode] = useState<ConceptMode>("singularity");
   const [shaderMode, setShaderMode] = useState<ShaderMode>(0);
-  const [activeIndex, setActiveIndex] = useState<number>(0);
   const [scrollPct, setScrollPct] = useState<number>(0);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
@@ -704,10 +709,6 @@ export function CortexWebGL({
   const lastSnappedRef = useRef<number>(0);
 
   const count = Math.max(1, projects.length);
-  const activeProject = useMemo(
-    () => projects[activeIndex] ?? projects[0],
-    [projects, activeIndex],
-  );
 
   useEffect(() => {
     const updateScroll = () => {
@@ -774,7 +775,7 @@ export function CortexWebGL({
 
     const spiralGroup = new THREE.Group();
     cardsScene.add(spiralGroup);
-    const planeGeo = new THREE.PlaneGeometry(2.24, 1.41, 20, 12);
+    const planeGeo = new THREE.PlaneGeometry(1.94, 1.26, 20, 12);
 
     const spiralNodes = projects.map((project, idx) => {
       const { canvas: cardCanvas, tex: texture } = createGlassProjectCardTexture(
@@ -882,7 +883,6 @@ export function CortexWebGL({
       const snappedIdx = rawIdx < 0 ? rawIdx + count : rawIdx;
       if (snappedIdx !== lastSnappedRef.current) {
         lastSnappedRef.current = snappedIdx;
-        setActiveIndex(snappedIdx);
         playSpiralSnap();
       }
 
@@ -980,29 +980,29 @@ export function CortexWebGL({
         let rz = 0;
 
         if (mode === "neural") {
-          const angle = rel * 0.74;
-          const radius = 4.95;
+          const angle = rel * 0.72;
+          const radius = 4.65;
           x = Math.sin(angle) * radius;
-          z = Math.cos(angle) * radius + focusAmt * 0.55;
-          y = lookY - rel * 1.08 + bob;
+          z = Math.cos(angle) * radius + focusAmt * 0.5;
+          y = lookY - rel * 1.02 + bob;
           rx = -spiralVel * 0.05;
           ry = angle * 0.78;
           rz = rel * -0.025;
         } else if (mode === "singularity") {
-          const angle = rel * 0.65;
-          const radius = 5.15;
+          const angle = rel * 0.64;
+          const radius = 4.85;
           x = Math.sin(angle) * radius;
-          z = Math.cos(angle) * radius + focusAmt * 0.7;
-          y = Math.sin(angle) * -1.42 + bob;
+          z = Math.cos(angle) * radius + focusAmt * 0.65;
+          y = Math.sin(angle) * -1.36 + bob;
           rx = 0.12 - spiralVel * 0.05;
           ry = angle * 0.72;
           rz = -0.14 + spiralVel * 0.03;
         } else {
-          const angle = rel * 0.58;
-          const radius = 5.25;
+          const angle = rel * 0.57;
+          const radius = 4.95;
           x = Math.sin(angle) * radius;
-          z = Math.cos(angle) * radius + focusAmt * 0.75;
-          y = Math.cos(angle * 1.5) * -0.38 + bob;
+          z = Math.cos(angle) * radius + focusAmt * 0.7;
+          y = Math.cos(angle * 1.5) * -0.36 + bob;
           rx = -spiralVel * 0.04;
           ry = angle * 0.65;
           rz = spiralVel * 0.025;
@@ -1012,8 +1012,8 @@ export function CortexWebGL({
         node.mesh.rotation.set(rx, ry, rz);
 
         const scale =
-          (isFocused ? 1.12 : Math.max(0.72, 1 - absRel * 0.07)) +
-          node.hoverLerp * 0.1;
+          (isFocused ? 1.08 : Math.max(0.7, 1 - absRel * 0.072)) +
+          node.hoverLerp * 0.09;
         node.mesh.scale.setScalar(scale);
 
         const depthFactor = Math.max(0.28, (Math.cos(rel * 0.62) + 1) * 0.5);
@@ -1158,57 +1158,7 @@ export function CortexWebGL({
           />
         </div>
 
-        {/* BOTTOM-LEFT: FRAMELESS EDITORIAL PROJECT READOUT (NO BLACK BOX) */}
-        {activeProject ? (
-          <div
-            className="pf-float-bl"
-            data-entity="project"
-            data-project-slug={activeProject.slug}
-            data-project-status={activeProject.effectiveStatus}
-          >
-            <p className="pf-active-meta">
-              {String(activeIndex + 1).padStart(2, "0")} /{" "}
-              {String(count).padStart(2, "0")} ·{" "}
-              {activeProject.effectiveStatus.toUpperCase()}
-              {activeProject.hackathon ? ` · ${activeProject.hackathon}` : ""}
-            </p>
-            <h2 className="pf-active-title">{activeProject.title}</h2>
-            <p className="pf-active-tagline">{activeProject.tagline}</p>
-
-            <div className="pf-inline-links">
-              <Link
-                href={`/projects/${activeProject.slug}`}
-                className="pf-inline-link"
-                data-primary="true"
-                onClick={() => playClick()}
-              >
-                DETAILS →
-              </Link>
-              {activeProject.liveUrl && activeProject.isLive ? (
-                <a
-                  href={`/go/${activeProject.slug}`}
-                  rel="noopener noreferrer"
-                  className="pf-inline-link"
-                  data-action="visit-live"
-                  onClick={() => playClick()}
-                >
-                  LIVE ↗
-                </a>
-              ) : null}
-              {activeProject.repoUrl ? (
-                <a
-                  href={activeProject.repoUrl}
-                  rel="noopener noreferrer"
-                  className="pf-inline-link"
-                  data-action="visit-repo"
-                  onClick={() => playClick()}
-                >
-                  GITHUB ↗
-                </a>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
+        {/* All project metadata, title, description & actions now live directly on the 3D cards */}
 
         {/* BOTTOM-RIGHT: MINIMAL SCROLL HINT (SCENE CONTROLS ARE IN NAVBAR DROPDOWN) */}
         <div className="pf-float-br">
