@@ -32,7 +32,7 @@ export const SEED_PROFILE: SeedProfile = {
   name: "Shridhar Raikar",
   handle: "Apex",
   location: "Bangalore",
-  bio: "BTech Computer Science (Applied AI) at Polaris School of Technology, Bangalore (expected 2030). Building AI security systems, on-device ML tools, deterministic infrastructure, and mixed-reality software. 7x SOF Science & Mathematics Olympiad Gold Medalist.",
+  bio: "Software & AI Engineer in Bangalore building AI security systems, on-device ML tools, deterministic infrastructure, and fast web software.",
   socialLinks: {
     github: gh("apexxx01"),
     devto: devto("apexdoesstuff"),

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { playClick } from "@/lib/sound";
+import { playClick, playHoverTick } from "@/lib/sound";
 
 interface ContactShowcaseProps {
   healthyCount: number;
@@ -10,22 +10,25 @@ interface ContactShowcaseProps {
   overallHealth: string;
 }
 
-const CONTACT_CHANNELS = [
+const CONTACT_ROWS = [
   {
+    index: "01",
     label: "EMAIL",
     value: "shridharraikar2008@gmail.com",
-    href: "/contact",
+    href: null as string | null,
     copyValue: "shridharraikar2008@gmail.com",
-    action: "OPEN CONTACT FORM →",
+    action: "COPY EMAIL",
   },
   {
+    index: "02",
     label: "PHONE",
     value: "+91 7996060888",
-    href: "/contact",
+    href: null as string | null,
     copyValue: "+91 7996060888",
     action: "COPY NUMBER",
   },
   {
+    index: "03",
     label: "GITHUB",
     value: "@apexxx01",
     href: "/github",
@@ -33,51 +36,31 @@ const CONTACT_CHANNELS = [
     action: "OPEN GITHUB ↗",
   },
   {
+    index: "04",
     label: "LINKEDIN",
     value: "shridhar-raikar",
-    href: "/contact",
+    href: null as string | null,
     copyValue: "shridhar-raikar",
     action: "COPY HANDLE",
   },
 ];
 
-const SKILLS = [
+const STACK_COLUMNS = [
   {
-    group: "LANGUAGES",
+    group: "01 / LANGUAGES",
     items: ["Python", "TypeScript", "JavaScript", "HTML", "CSS"],
   },
   {
-    group: "TOOLS & INFRA",
-    items: [
-      "Git",
-      "GitHub Actions",
-      "Docker",
-      "Node.js",
-      "React",
-      "Vercel",
-      "QNX 8.0",
-      "WebXR",
-    ],
+    group: "02 / INFRASTRUCTURE",
+    items: ["Git & GitHub Actions", "Docker", "Node.js", "React", "Vercel", "QNX 8.0", "WebXR"],
   },
   {
-    group: "AI & AGENTS",
-    items: [
-      "LLM Agents",
-      "MCP Servers",
-      "Prompt Injection Defences",
-      "Gemini API",
-      "Amazon Bedrock",
-    ],
+    group: "03 / AI & AGENTS",
+    items: ["LLM Agents", "MCP Servers", "Prompt Injection Defences", "Gemini API", "Amazon Bedrock"],
   },
   {
-    group: "TESTING",
-    items: [
-      "pytest",
-      "Vitest",
-      "Held-out Test Sets",
-      "Confidence Intervals",
-      "Property Tests",
-    ],
+    group: "04 / VERIFICATION",
+    items: ["pytest", "Vitest", "Held-out Test Sets", "Confidence Intervals", "Property Tests"],
   },
 ];
 
@@ -105,19 +88,19 @@ export function ContactShowcase({
       data-section="profile"
       className="pf-contact-showcase"
     >
-      <div className="pf-main" style={{ paddingTop: 96, paddingBottom: 96 }}>
-        {/* BOLD, UNMISSABLE CONTACT HEADER */}
+      <div className="pf-main" style={{ paddingTop: 112, paddingBottom: 112 }}>
+        {/* MONUMENTAL EDITORIAL HEADER — ZERO BOXES */}
         <div className="pf-contact-hero">
           <div>
-            <p className="pf-contact-eyebrow">
-              BANGALORE, INDIA · AVAILABLE FOR COLLABORATION
-            </p>
-            <h2 className="pf-contact-headline">Get in touch.</h2>
+            <p className="pf-contact-eyebrow">BANGALORE, INDIA · DIRECT LINE</p>
+            <h2 className="pf-contact-headline">
+              <span>LET&rsquo;S </span>
+              <span className="pf-text-stroke">TALK.</span>
+            </h2>
             <p className="pf-contact-lead" data-field="bio">
-              Shridhar H Raikar — BTech Computer Science (Applied AI) at Polaris
-              School of Technology, Bangalore (expected 2030). Building AI
-              security systems, on-device ML tools, deterministic
-              infrastructure, and mixed-reality software.
+              Building AI security systems, deterministic infrastructure, and
+              fast software. Reach out directly for collaborations, engineering
+              roles, or hard problems.
             </p>
           </div>
 
@@ -128,107 +111,94 @@ export function ContactShowcase({
           >
             <Link
               href="/contact"
-              className="pf-btn-primary pf-btn-lg"
+              className="pf-btn-sharp"
               onClick={() => playClick()}
             >
               SEND A MESSAGE →
             </Link>
             <button
               type="button"
-              className="pf-btn-outline pf-btn-lg"
+              className="pf-btn-hairline"
               onClick={() => handleCopy("shridharraikar2008@gmail.com")}
             >
               {copied === "shridharraikar2008@gmail.com"
                 ? "EMAIL COPIED ✓"
-                : "COPY EMAIL"}
+                : "COPY EMAIL ↗"}
             </button>
           </div>
         </div>
 
-        {/* 4 HIGH-CONTRAST INTERACTIVE CONTACT CARDS */}
-        <div className="pf-contact-grid">
-          {CONTACT_CHANNELS.map((ch) => (
-            <div key={ch.label} className="pf-contact-card">
-              <div className="pf-contact-card-top">
-                <span className="pf-contact-card-label">{ch.label}</span>
-                <button
-                  type="button"
-                  className="pf-copy-btn"
-                  onClick={() => handleCopy(ch.copyValue)}
-                >
-                  {copied === ch.copyValue ? "COPIED ✓" : "COPY"}
-                </button>
-              </div>
-              <span className="pf-contact-card-value">{ch.value}</span>
-              {ch.href === "/github" ? (
+        {/* FULL-WIDTH ARCHITECTURAL CONTACT LEDGER — INVERT ON HOVER, ZERO BOXES */}
+        <div className="pf-contact-ledger">
+          {CONTACT_ROWS.map((row) => {
+            const isCopied = copied === row.copyValue;
+            if (row.href) {
+              return (
                 <a
-                  href={ch.href}
-                  className="pf-contact-card-action"
+                  key={row.label}
+                  href={row.href}
+                  className="pf-contact-row"
+                  onMouseEnter={() => playHoverTick()}
                   onClick={() => playClick()}
                 >
-                  {ch.action}
+                  <span className="pf-contact-row-idx">{row.index}</span>
+                  <span className="pf-contact-row-label">{row.label}</span>
+                  <span className="pf-contact-row-val">{row.value}</span>
+                  <span className="pf-contact-row-act">{row.action}</span>
                 </a>
-              ) : (
-                <button
-                  type="button"
-                  className="pf-contact-card-action"
-                  style={{ textAlign: "left" }}
-                  onClick={() => handleCopy(ch.copyValue)}
-                >
-                  {copied === ch.copyValue ? "COPIED TO CLIPBOARD ✓" : ch.action}
-                </button>
-              )}
+              );
+            }
+            return (
+              <button
+                key={row.label}
+                type="button"
+                className="pf-contact-row"
+                onMouseEnter={() => playHoverTick()}
+                onClick={() => handleCopy(row.copyValue)}
+              >
+                <span className="pf-contact-row-idx">{row.index}</span>
+                <span className="pf-contact-row-label">{row.label}</span>
+                <span className="pf-contact-row-val">{row.value}</span>
+                <span className="pf-contact-row-act">
+                  {isCopied ? "COPIED TO CLIPBOARD ✓" : row.action}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* BORDERLESS ARCHITECTURAL STACK MATRIX — ZERO PILL CHIPS, ZERO SOF CLUTTER */}
+        <div className="pf-stack-matrix">
+          {STACK_COLUMNS.map((col) => (
+            <div key={col.group} className="pf-stack-col">
+              <p className="pf-stack-col-head">{col.group}</p>
+              <ul className="pf-stack-col-list">
+                {col.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
 
-        {/* RESUME CREDENTIALS: EDUCATION, SKILLS & AWARDS */}
-        <div className="pf-resume-strip">
-          <div className="pf-resume-block">
-            <p className="pf-resume-label">EDUCATION</p>
-            <h3 className="pf-resume-title">
-              Polaris School of Technology, Bangalore
-            </h3>
-            <p className="pf-resume-text">
-              BTech Computer Science (Applied AI) · First year, expected 2030
-            </p>
-            <p className="pf-resume-label" style={{ marginTop: 22 }}>
-              AWARDS
-            </p>
-            <p className="pf-resume-text">
-              7 gold medals, plus silver and bronze, in SOF Science and
-              Mathematics Olympiads.
-            </p>
-            <div className="pf-resume-links">
-              <a href="/devto" className="pf-inline-link">
-                DEV.TO ↗
-              </a>
-              <a href="/hf" className="pf-inline-link">
-                HUGGING FACE ↗
-              </a>
-              <a href="/kaggle" className="pf-inline-link">
-                KAGGLE ↗
-              </a>
-              <span className="pf-resume-status">
-                ● {healthyCount}/{totalMonitored} PROJECTS LIVE
-              </span>
-            </div>
+        <div className="pf-contact-footbar">
+          <div className="pf-resume-links">
+            <a href="/devto" className="pf-inline-link">
+              DEV.TO ↗
+            </a>
+            <a href="/hf" className="pf-inline-link">
+              HUGGING FACE ↗
+            </a>
+            <a href="/kaggle" className="pf-inline-link">
+              KAGGLE ↗
+            </a>
+            <a href="/resume" className="pf-inline-link">
+              RESUME ↗
+            </a>
           </div>
-
-          <div className="pf-resume-skills">
-            {SKILLS.map((s) => (
-              <div key={s.group} className="pf-skill-group">
-                <p className="pf-resume-label">{s.group}</p>
-                <div className="pf-skill-tags">
-                  {s.items.map((item) => (
-                    <span key={item} className="pf-skill-tag">
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <span className="pf-resume-status">
+            ● {healthyCount}/{totalMonitored} DEPLOYMENTS LIVE
+          </span>
         </div>
       </div>
     </section>

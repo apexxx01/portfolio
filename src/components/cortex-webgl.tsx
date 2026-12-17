@@ -55,117 +55,167 @@ function createAsciiAtlasTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number,
+): string[] {
+  const words = text.trim().split(/\s+/);
+  const lines: string[] = [];
+  let current = "";
+
+  for (const word of words) {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width <= maxWidth) {
+      current = test;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+  if (current && lines.length < maxLines) {
+    let finalLine = current;
+    if (words.join(" ").length > lines.join(" ").length + current.length + 1) {
+      while (
+        ctx.measureText(`${finalLine}…`).width > maxWidth &&
+        finalLine.length > 4
+      ) {
+        finalLine = finalLine.slice(0, -1).trimEnd();
+      }
+      finalLine = `${finalLine}…`;
+    }
+    lines.push(finalLine);
+  }
+  return lines;
+}
+
 /**
- * Compact, luminous smoked-glass project card texture (NOT a solid dead black box).
- * Shows real resume tagline, stack, generative monochrome art, and crisp typography.
+ * Frameless architectural glass project plate (NO clunky solid rectangular border).
+ * Uses Syne display title, Space Grotesk summary, micro corner hairlines, and generative art.
  */
+function paintGlassProjectPlate(
+  canvas: HTMLCanvasElement,
+  project: PublicProject,
+  index: number,
+  total: number,
+) {
+  const w = canvas.width;
+  const h = canvas.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Deep translucent smoked-glass gradient (no solid opaque black box)
+  const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+  bgGrad.addColorStop(0, "rgba(22, 22, 26, 0.80)");
+  bgGrad.addColorStop(0.55, "rgba(9, 9, 12, 0.86)");
+  bgGrad.addColorStop(1, "rgba(18, 18, 22, 0.80)");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle diagonal glass highlight
+  const sheen = ctx.createLinearGradient(0, 0, w * 0.65, h * 0.45);
+  sheen.addColorStop(0, "rgba(255, 255, 255, 0.11)");
+  sheen.addColorStop(1, "rgba(255, 255, 255, 0.0)");
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, w, h * 0.45);
+
+  // Minimal architectural corner ticks ONLY (zero heavy outer box border)
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.52)";
+  ctx.lineWidth = 1.5;
+  const tick = 14;
+  ctx.beginPath();
+  ctx.moveTo(1, tick);
+  ctx.lineTo(1, 1);
+  ctx.lineTo(tick, 1);
+  ctx.moveTo(w - tick, 1);
+  ctx.lineTo(w - 1, 1);
+  ctx.lineTo(w - 1, tick);
+  ctx.moveTo(1, h - tick);
+  ctx.lineTo(1, h - 1);
+  ctx.lineTo(tick, h - 1);
+  ctx.moveTo(w - tick, h - 1);
+  ctx.lineTo(w - 1, h - 1);
+  ctx.lineTo(w - 1, h - tick);
+  ctx.stroke();
+
+  // Top-bar index + live indicator
+  ctx.fillStyle = "rgba(220, 220, 214, 0.86)";
+  ctx.font = '500 16px "IBM Plex Mono", monospace';
+  ctx.fillText(
+    `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
+    24,
+    34,
+  );
+
+  const status = project.isLive
+    ? "● LIVE"
+    : project.effectiveStatus.toUpperCase();
+  const sw = ctx.measureText(status).width;
+  ctx.fillStyle = project.isLive ? "#ffffff" : "rgba(200, 200, 194, 0.78)";
+  ctx.fillText(status, w - 24 - sw, 34);
+
+  // Full-width generative monochrome artwork
+  drawProjectArtwork(ctx, project.slug, 24, 52, w - 48, 224, index * 0.65);
+
+  // Sculptural Syne display project title
+  ctx.fillStyle = "#ffffff";
+  const titleSize = project.title.length > 14 ? 36 : 44;
+  ctx.font = `700 ${titleSize}px "Syne", "Space Grotesk", sans-serif`;
+  ctx.fillText(project.title, 24, 326, w - 48);
+
+  // Cleanly word-wrapped Space Grotesk summary (never breaks mid-clause)
+  ctx.fillStyle = "rgba(226, 226, 220, 0.92)";
+  ctx.font = '400 19px "Space Grotesk", sans-serif';
+  const lines = wrapCanvasText(ctx, project.tagline, w - 48, 2);
+  lines.forEach((line, i) => {
+    ctx.fillText(line, 24, 364 + i * 28, w - 48);
+  });
+
+  // Whisper-thin footer hairline
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(24, 424);
+  ctx.lineTo(w - 24, 424);
+  ctx.stroke();
+
+  const stackText = (
+    project.techStack.length > 0 ? project.techStack : project.tags
+  )
+    .slice(0, 3)
+    .join(" / ")
+    .toUpperCase();
+  ctx.fillStyle = "rgba(195, 195, 190, 0.85)";
+  ctx.font = '400 15px "IBM Plex Mono", monospace';
+  ctx.fillText(stackText || "PROJECT", 24, 458, w - 200);
+
+  const cta = project.liveUrl ? "OPEN ↗" : "DETAILS →";
+  const cw = ctx.measureText(cta).width;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = '600 16px "IBM Plex Mono", monospace';
+  ctx.fillText(cta, w - 24 - cw, 458);
+}
+
 function createGlassProjectCardTexture(
   project: PublicProject,
   index: number,
   total: number,
-): THREE.CanvasTexture {
-  const w = 780;
-  const h = 490;
+): { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture } {
   const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-
-  if (ctx) {
-    // Translucent smoked-glass gradient backing (lets 3D glow bleed softly behind)
-    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-    bgGrad.addColorStop(0, "rgba(26, 26, 30, 0.84)");
-    bgGrad.addColorStop(0.5, "rgba(12, 12, 15, 0.88)");
-    bgGrad.addColorStop(1, "rgba(22, 22, 26, 0.84)");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle top diagonal light reflection across the glass
-    const sheen = ctx.createLinearGradient(0, 0, w * 0.7, h * 0.45);
-    sheen.addColorStop(0, "rgba(255, 255, 255, 0.14)");
-    sheen.addColorStop(1, "rgba(255, 255, 255, 0.0)");
-    ctx.fillStyle = sheen;
-    ctx.fillRect(0, 0, w, h * 0.48);
-
-    // Bespoke procedural monochrome artwork window
-    drawProjectArtwork(ctx, project.slug, 22, 54, w - 44, 210, index * 0.65);
-
-    // Crisp luminous glass border
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(2, 2, w - 4, h - 4);
-
-    // Top-bar index + status
-    ctx.fillStyle = "#d0d0ca";
-    ctx.font = '500 18px "IBM Plex Mono", monospace';
-    ctx.fillText(
-      `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-      24,
-      34,
-    );
-
-    const status = project.isLive
-      ? "● LIVE"
-      : project.effectiveStatus.toUpperCase();
-    const sw = ctx.measureText(status).width;
-    ctx.fillStyle = project.isLive ? "#ffffff" : "#b0b0aa";
-    ctx.fillText(status, w - 24 - sw, 34);
-
-    // Crisp Project Title
-    ctx.fillStyle = "#ffffff";
-    const titleSize = project.title.length > 15 ? 36 : 42;
-    ctx.font = `600 ${titleSize}px "IBM Plex Mono", monospace`;
-    ctx.fillText(project.title, 24, 316, w - 48);
-
-    // Real tagline (2 crisp lines, bright & completely readable)
-    ctx.fillStyle = "#d8d8d2";
-    ctx.font = '400 19px "IBM Plex Mono", monospace';
-    const words = project.tagline.split(" ");
-    let line1 = "";
-    let line2 = "";
-    for (const word of words) {
-      if ((line1 + " " + word).trim().length <= 54) {
-        line1 = (line1 + " " + word).trim();
-      } else if ((line2 + " " + word).trim().length <= 54) {
-        line2 = (line2 + " " + word).trim();
-      }
-    }
-    ctx.fillText(line1, 24, 356, w - 48);
-    if (line2) {
-      ctx.fillText(line2, 24, 384, w - 48);
-    }
-
-    // Bottom divider + tech stack + CTA
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(24, 414);
-    ctx.lineTo(w - 24, 414);
-    ctx.stroke();
-
-    const stackText = (
-      project.techStack.length > 0 ? project.techStack : project.tags
-    )
-      .slice(0, 3)
-      .join(" · ")
-      .toUpperCase();
-    ctx.fillStyle = "#bcbcb6";
-    ctx.font = '400 16px "IBM Plex Mono", monospace';
-    ctx.fillText(stackText || "PROJECT", 24, 452, w - 210);
-
-    const cta = project.liveUrl ? "VIEW PROJECT ↗" : "DETAILS →";
-    const cw = ctx.measureText(cta).width;
-    ctx.fillStyle = "#ffffff";
-    ctx.font = '600 17px "IBM Plex Mono", monospace';
-    ctx.fillText(cta, w - 24 - cw, 452);
-  }
+  canvas.width = 780;
+  canvas.height = 490;
+  paintGlassProjectPlate(canvas, project, index, total);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 8;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
-  return tex;
+  return { canvas, tex };
 }
 
 /** Shared high-contrast volumetric rim + scanline GLSL material */
@@ -222,7 +272,7 @@ function createSculptMaterial(): THREE.ShaderMaterial {
   });
 }
 
-/** CONCEPT 01: Sculpted 3D Anatomical Brain + Spine */
+/** CONCEPT 02: Sculpted 3D Anatomical Brain + Spine */
 function buildNeuralRig(sculptMat: THREE.ShaderMaterial) {
   const group = new THREE.Group();
 
@@ -258,7 +308,6 @@ function buildNeuralRig(sculptMat: THREE.ShaderMaterial) {
 
   group.add(buildHemisphere(-1), buildHemisphere(1));
 
-  // Striated cerebellum
   ([-1, 1] as const).forEach((side) => {
     const cGeo = new THREE.SphereGeometry(0.54, 40, 28);
     const pos = cGeo.attributes.position as THREE.BufferAttribute;
@@ -278,7 +327,6 @@ function buildNeuralRig(sculptMat: THREE.ShaderMaterial) {
     group.add(new THREE.Mesh(cGeo, sculptMat));
   });
 
-  // S-curved spinal cord + vertebral rings + bilateral nerves
   const spineCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 1.9, -0.18),
     new THREE.Vector3(0, 0.9, -0.26),
@@ -318,18 +366,16 @@ function buildNeuralRig(sculptMat: THREE.ShaderMaterial) {
   return group;
 }
 
-/** CONCEPT 02: Relativistic Black Hole Singularity + Volumetric Accretion Disk + Photon Vortex */
+/** CONCEPT 01: Relativistic Black Hole Singularity + Accretion Disk + Photon Ring */
 function buildSingularityRig() {
   const group = new THREE.Group();
 
-  // Pitch-black Event Horizon Core
   const horizon = new THREE.Mesh(
     new THREE.SphereGeometry(1.45, 64, 48),
     new THREE.MeshBasicMaterial({ color: 0x030303 }),
   );
   group.add(horizon);
 
-  // Blazing Photon Ring (Fresnel gravitational lensing halo around the black hole)
   const photonHalo = new THREE.Mesh(
     new THREE.SphereGeometry(1.66, 64, 48),
     new THREE.ShaderMaterial({
@@ -359,7 +405,6 @@ function buildSingularityRig() {
   );
   group.add(photonHalo);
 
-  // Tilted Warped Accretion Disk (3,600 spiraling relativistic particles)
   let seed = 9001;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -413,7 +458,6 @@ function buildSingularityRig() {
   diskPoints.rotation.set(0.32, 0, -0.18);
   group.add(diskPoints);
 
-  // Relativistic Gravitationally Lensed Rings
   const ringMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
     transparent: true,
@@ -470,7 +514,6 @@ function buildMonolithRig(sculptMat: THREE.ShaderMaterial) {
   });
   group.add(gyro);
 
-  // Orbiting architectural monolith shards
   const shardGeo = new THREE.OctahedronGeometry(0.14, 0);
   for (let i = 0; i < 28; i += 1) {
     const a = (i / 28) * Math.PI * 2;
@@ -488,7 +531,7 @@ function buildMonolithRig(sculptMat: THREE.ShaderMaterial) {
   return { group, knot, wire, gyro };
 }
 
-/** Living Frosted-Glass + Liquid-Chrome Sheen Shader for the 3D Project Cards */
+/** Frameless Glass + Liquid-Chrome Sheen Shader (NO chunky glowing white rectangular border) */
 const CARD_VERT = /* glsl */ `
   uniform float uVelocity;
   uniform float uHover;
@@ -500,7 +543,7 @@ const CARD_VERT = /* glsl */ `
     float curve = clamp(uVelocity * 0.24, -0.4, 0.4);
     p.z += (p.x * p.x) * curve * 0.32;
     p.y += sin(p.x * 1.5) * curve * 0.12;
-    p.z += uHover * 0.22;
+    p.z += uHover * 0.24;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }
 `;
@@ -518,17 +561,17 @@ const CARD_FRAG = /* glsl */ `
     vec4 tex = texture2D(uMap, vUv);
     vec3 col = tex.rgb * uTint;
 
-    // Animated diagonal liquid-chrome specular sweep across the frosted glass
+    // Animated diagonal specular light sweep across the frameless glass
     float sweepCoord = vUv.x * 0.65 + vUv.y * 0.35;
-    float sweepPos = fract(uTime * 0.28);
-    float sheen = exp(-pow(sweepCoord - sweepPos, 2.0) * 65.0) * (0.14 + uFocus * 0.2 + uHover * 0.28);
+    float sweepPos = fract(uTime * 0.26);
+    float sheen = exp(-pow(sweepCoord - sweepPos, 2.0) * 70.0) * (0.10 + uFocus * 0.16 + uHover * 0.24);
     col += vec3(sheen);
 
-    // Subtle glowing glass rim on active / hovered cards
-    float edgeX = smoothstep(0.45, 0.5, abs(vUv.x - 0.5));
-    float edgeY = smoothstep(0.44, 0.5, abs(vUv.y - 0.5));
-    float rim = max(edgeX, edgeY);
-    col += vec3(rim * (0.15 + uFocus * 0.32 + uHover * 0.52));
+    // Whisper-thin hairline glass glint on hover only
+    float edgeX = smoothstep(0.492, 0.5, abs(vUv.x - 0.5));
+    float edgeY = smoothstep(0.490, 0.5, abs(vUv.y - 0.5));
+    float hairline = max(edgeX, edgeY);
+    col += vec3(hairline * (0.08 + uHover * 0.32));
 
     gl_FragColor = vec4(col, tex.a * uOpacity);
   }
@@ -737,13 +780,16 @@ export function CortexWebGL({
 
     centerpieceScene.add(neuralRig, singularityRig.group, monolithRig.group);
 
-    // Compact, sleek, luminous glass project cards (1.58 × 1.00 — never swallows screen)
     const spiralGroup = new THREE.Group();
     cardsScene.add(spiralGroup);
-    const planeGeo = new THREE.PlaneGeometry(1.58, 1.0, 20, 12);
+    const planeGeo = new THREE.PlaneGeometry(1.56, 0.98, 20, 12);
 
     const spiralNodes = projects.map((project, idx) => {
-      const texture = createGlassProjectCardTexture(project, idx, projects.length);
+      const { canvas: cardCanvas, tex: texture } = createGlassProjectCardTexture(
+        project,
+        idx,
+        projects.length,
+      );
       const material = new THREE.ShaderMaterial({
         transparent: true,
         side: THREE.DoubleSide,
@@ -762,8 +808,20 @@ export function CortexWebGL({
       const mesh = new THREE.Mesh(planeGeo, material);
       mesh.userData = { projectIndex: idx, slug: project.slug };
       spiralGroup.add(mesh);
-      return { index: idx, project, mesh, texture, material, hoverLerp: 0 };
+      return { index: idx, project, mesh, cardCanvas, texture, material, hoverLerp: 0 };
     });
+
+    // Repaint 3D card textures once Syne & Space Grotesk web fonts finish loading
+    let cancelled = false;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (cancelled) return;
+        for (const node of spiralNodes) {
+          paintGlassProjectPlate(node.cardCanvas, node.project, node.index, projects.length);
+          node.texture.needsUpdate = true;
+        }
+      });
+    }
 
     const asciiAtlas = createAsciiAtlasTexture();
     const renderTarget = new THREE.WebGLRenderTarget(1, 1, {
@@ -813,10 +871,8 @@ export function CortexWebGL({
     window.addEventListener("resize", resize);
 
     let rafId = 0;
-    let lastTime = performance.now();
 
     const animate = (now: number) => {
-      lastTime = now;
       const elapsed = now * 0.001;
 
       const targetProgress = scrollProgressRef.current;
@@ -864,7 +920,6 @@ export function CortexWebGL({
         }
       }
 
-      // Camera choreography tailored per concept
       let camYTarget = (0.5 - pointerNormRef.current.y) * 0.85;
       let lookY = 0;
       if (mode === "neural") {
@@ -887,7 +942,6 @@ export function CortexWebGL({
       camera.position.z += (camZTarget - camera.position.z) * 0.075;
       camera.lookAt(0, lookY, 0);
 
-      // Raycast cards
       if (!draggingRef.current) {
         raycaster.setFromCamera(pointerNdcRef.current, camera);
         const hits = raycaster.intersectObjects(
@@ -908,7 +962,6 @@ export function CortexWebGL({
         }
       }
 
-      // Arrange compact glass project cards according to the active 3D concept
       const sp = spiralPosRef.current;
       for (const node of spiralNodes) {
         let rel = (node.index - sp) % count;
@@ -944,7 +997,6 @@ export function CortexWebGL({
           ry = angle * 0.78;
           rz = rel * -0.025;
         } else if (mode === "singularity") {
-          // Relativistic tilted orbital ring around the Black Hole
           const angle = rel * 0.62;
           const radius = 4.65;
           x = Math.sin(angle) * radius;
@@ -954,7 +1006,6 @@ export function CortexWebGL({
           ry = angle * 0.72;
           rz = -0.14 + spiralVel * 0.03;
         } else {
-          // Sleek floating curved horizontal carousel around the Monolith
           const angle = rel * 0.56;
           const radius = 4.8;
           x = Math.sin(angle) * radius;
@@ -969,14 +1020,14 @@ export function CortexWebGL({
         node.mesh.rotation.set(rx, ry, rz);
 
         const scale =
-          (isFocused ? 1.08 : Math.max(0.7, 1 - absRel * 0.075)) +
+          (isFocused ? 1.06 : Math.max(0.7, 1 - absRel * 0.075)) +
           node.hoverLerp * 0.09;
         node.mesh.scale.setScalar(scale);
 
         const depthFactor = Math.max(0.28, (Math.cos(rel * 0.62) + 1) * 0.5);
         const u = node.material.uniforms;
-        if (u.uOpacity) u.uOpacity.value = isFocused ? 0.98 : Math.max(0.28, depthFactor * 0.88);
-        if (u.uTint) u.uTint.value = isFocused ? 1.05 : 0.52 + depthFactor * 0.48;
+        if (u.uOpacity) u.uOpacity.value = isFocused ? 0.98 : Math.max(0.28, depthFactor * 0.86);
+        if (u.uTint) u.uTint.value = isFocused ? 1.04 : 0.52 + depthFactor * 0.48;
         if (u.uFocus) u.uFocus.value = focusAmt;
         if (u.uHover) u.uHover.value = node.hoverLerp;
         if (u.uVelocity) u.uVelocity.value = spiralVel;
@@ -1000,27 +1051,24 @@ export function CortexWebGL({
         1.0 - pulseOriginRef.current.y,
       );
 
-      // Pass 1: Render 3D centerpiece to offscreen target
       renderer.setRenderTarget(renderTarget);
       renderer.clear();
       renderer.render(centerpieceScene, camera);
 
-      // Pass 2: Full-screen GLSL ASCII / Dither / 3D composite
       renderer.setRenderTarget(null);
       renderer.clear();
       renderer.render(postScene, postCamera);
 
-      // Pass 3: Render living glass project cards cleanly composited
       renderer.clearDepth();
       renderer.render(cardsScene, camera);
 
       rafId = window.requestAnimationFrame(animate);
     };
 
-    void lastTime;
     rafId = window.requestAnimationFrame(animate);
 
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       renderTarget.dispose();
@@ -1074,8 +1122,8 @@ export function CortexWebGL({
     }
   };
 
-  const heroOpacity = Math.max(0.12, 1 - scrollPct / 30);
-  const heroShift = Math.min(44, scrollPct * 1.1);
+  const heroOpacity = Math.max(0.08, 1 - scrollPct / 28);
+  const heroShift = Math.min(48, scrollPct * 1.15);
 
   return (
     <section
@@ -1095,7 +1143,7 @@ export function CortexWebGL({
       >
         <canvas ref={canvasRef} className="pf-cortex-canvas" />
 
-        {/* TOP-LEFT: CLEAN, HIGH-CONTRAST PORTFOLIO IDENTITY (ZERO SCI-FI JARGON) */}
+        {/* TOP-LEFT: SCULPTURAL SYNE IDENTITY (ZERO COLLEGE / SPATIAL CLUTTER) */}
         <div
           className="pf-hero-float"
           style={{
@@ -1103,18 +1151,15 @@ export function CortexWebGL({
             transform: `translate3d(0, -${heroShift}px, 0)`,
           }}
         >
-          <p className="pf-hero-eyebrow">
-            {profileLocation.toUpperCase()} · BTECH CS (APPLIED AI)
-          </p>
+          <p className="pf-hero-eyebrow">{profileLocation.toUpperCase()} · IN</p>
           <h1 className="pf-hero-display-name" data-field="name">
-            Shridhar H Raikar
+            <span>SHRIDHAR</span>
+            <span className="pf-text-stroke">H RAIKAR</span>
           </h1>
-          <p className="pf-hero-subtitle">
-            AI Security, Systems &amp; Spatial Web · Polaris School of Technology
-          </p>
+          <p className="pf-hero-subtitle">Software &amp; AI Engineer</p>
         </div>
 
-        {/* TOP-RIGHT: TOGGLABLE 3D CONCEPT SWITCHER */}
+        {/* TOP-RIGHT: BORDERLESS 3D CONCEPT RAIL */}
         <div className="pf-concept-switcher" role="group" aria-label="3D Concept Mode">
           {(
             [
@@ -1126,7 +1171,7 @@ export function CortexWebGL({
             <button
               key={id}
               type="button"
-              className="pf-mode-pill"
+              className="pf-tab-btn"
               data-active={String(conceptMode === id)}
               onClick={() => {
                 playModeSwitch();
@@ -1146,7 +1191,7 @@ export function CortexWebGL({
           />
         </div>
 
-        {/* BOTTOM-LEFT: ACTIVE PROJECT SUMMARY & DIRECT ACTIONS */}
+        {/* BOTTOM-LEFT: FRAMELESS EDITORIAL PROJECT READOUT (NO BLACK BOX) */}
         {activeProject ? (
           <div
             className="pf-float-bl"
@@ -1198,7 +1243,7 @@ export function CortexWebGL({
           </div>
         ) : null}
 
-        {/* BOTTOM-RIGHT: RENDER STYLE TOGGLE */}
+        {/* BOTTOM-RIGHT: BORDERLESS RENDER STYLE RAIL */}
         <div className="pf-float-br">
           <div className="pf-shader-tabs" role="group" aria-label="Render style">
             {(
@@ -1211,7 +1256,7 @@ export function CortexWebGL({
               <button
                 key={val}
                 type="button"
-                className="pf-mode-pill"
+                className="pf-tab-btn"
                 data-active={String(shaderMode === val)}
                 onClick={() => {
                   playModeSwitch();

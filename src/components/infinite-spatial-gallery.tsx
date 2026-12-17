@@ -15,9 +15,9 @@ interface InfiniteSpatialGalleryProps {
   fullPage?: boolean;
 }
 
-const CELL_W = 350;
-const CELL_H = 415;
-const GAP = 32;
+const CELL_W = 360;
+const CELL_H = 420;
+const GAP = 48;
 const STEP_X = CELL_W + GAP;
 const STEP_Y = CELL_H + GAP;
 
@@ -45,8 +45,8 @@ function TileArtCanvas({ slug, index }: { slug: string; index: number }) {
   return (
     <canvas
       ref={ref}
-      width={340}
-      height={172}
+      width={360}
+      height={208}
       className="pf-spatial-art"
       aria-hidden="true"
     />
@@ -55,8 +55,8 @@ function TileArtCanvas({ slug, index }: { slug: string; index: number }) {
 
 /**
  * Full-page omnidirectional 2D Infinite Project Archive.
- * Drag or scroll infinitely in ALL directions with inertia, 3D tilt,
- * translucent frosted-glass cards, cursor spotlight, and instant project inspection drawer.
+ * Borderless gallery exhibition plates with generative monochrome artwork,
+ * Syne display typography, inertia pan/scroll, and sharp detail drawer.
  */
 export function InfiniteSpatialGallery({
   projects,
@@ -115,8 +115,8 @@ export function InfiniteSpatialGallery({
     const tick = () => {
       if (!draggingRef.current) {
         if (autoDriftRef.current && !selectedRef.current && !reduced) {
-          camRef.current.x += 0.38;
-          camRef.current.y += 0.12;
+          camRef.current.x += 0.36;
+          camRef.current.y += 0.1;
         }
         camRef.current.x += velRef.current.x;
         camRef.current.y += velRef.current.y;
@@ -131,10 +131,10 @@ export function InfiniteSpatialGallery({
       const speed = Math.hypot(vx, vy);
 
       if (planeRef.current) {
-        const tiltY = Math.max(-6, Math.min(6, vx * 0.2));
-        const tiltX = Math.max(-6, Math.min(6, -vy * 0.2));
-        const scale = Math.max(0.94, 1 - Math.min(0.06, speed * 0.0022));
-        planeRef.current.style.transform = `perspective(1500px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${scale.toFixed(4)}) translate3d(${(-cx).toFixed(1)}px, ${(-cy).toFixed(1)}px, 0)`;
+        const tiltY = Math.max(-5.5, Math.min(5.5, vx * 0.18));
+        const tiltX = Math.max(-5.5, Math.min(5.5, -vy * 0.18));
+        const scale = Math.max(0.95, 1 - Math.min(0.05, speed * 0.002));
+        planeRef.current.style.transform = `perspective(1600px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${scale.toFixed(4)}) translate3d(${(-cx).toFixed(1)}px, ${(-cy).toFixed(1)}px, 0)`;
       }
 
       const curCol = Math.floor(cx / STEP_X);
@@ -166,7 +166,7 @@ export function InfiniteSpatialGallery({
         const project = filtered[idx];
         if (!project) continue;
 
-        const staggerY = ((c % 2) + 2) % 2 === 1 ? STEP_Y * 0.42 : 0;
+        const staggerY = ((c % 2) + 2) % 2 === 1 ? STEP_Y * 0.44 : 0;
         out.push({
           key: `${c}:${r}`,
           col: c,
@@ -234,18 +234,18 @@ export function InfiniteSpatialGallery({
       data-section="featured-projects"
       className={`pf-spatial-root ${fullPage ? "pf-spatial-fullpage" : "pf-spatial-portal"}`}
     >
-      {/* CLEAN FLOATING TOP BAR */}
+      {/* BORDERLESS TOP BAR */}
       <div className="pf-spatial-hud-top">
         <div>
           <p className="pf-spatial-eyebrow">
-            INFINITE ARCHIVE · {filtered.length} PROJECTS · DRAG IN ANY DIRECTION
+            INFINITE ARCHIVE · {filtered.length} WORKS · DRAG ANY DIRECTION
           </p>
           <div className="pf-spatial-filters">
             {(["all", "live", "no-demo", "wip"] as const).map((status) => (
               <button
                 key={status}
                 type="button"
-                className="pf-mode-pill"
+                className="pf-tab-btn"
                 data-active={String(statusFilter === status)}
                 onClick={() => {
                   playClick();
@@ -259,10 +259,10 @@ export function InfiniteSpatialGallery({
         </div>
 
         <div className="pf-spatial-hud-right">
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
             <button
               type="button"
-              className="pf-mode-pill"
+              className="pf-tab-btn"
               data-active={String(autoDrift)}
               onClick={() => {
                 playClick();
@@ -273,18 +273,18 @@ export function InfiniteSpatialGallery({
             </button>
             <button
               type="button"
-              className="pf-mode-pill"
+              className="pf-tab-btn"
               onClick={resetOrigin}
             >
-              RESET VIEW
+              RESET
             </button>
             {!fullPage ? (
               <Link
                 href="/projects"
-                className="pf-btn-primary"
+                className="pf-btn-sharp"
                 onClick={() => playClick()}
               >
-                FULL-SCREEN ARCHIVE ↗
+                FULL ARCHIVE ↗
               </Link>
             ) : null}
           </div>
@@ -312,7 +312,7 @@ export function InfiniteSpatialGallery({
             return (
               <article
                 key={tile.key}
-                className="pf-spatial-tile"
+                className="pf-spatial-plate"
                 style={{
                   transform: `translate3d(${tile.x}px, ${tile.y}px, 0)`,
                   width: CELL_W,
@@ -340,9 +340,9 @@ export function InfiniteSpatialGallery({
                   setSelectedProject(p);
                 }}
               >
-                <div className="pf-spatial-tile-meta">
+                <div className="pf-plate-head">
                   <span>
-                    {String(tile.projectIndex + 1).padStart(2, "0")}/
+                    {String(tile.projectIndex + 1).padStart(2, "0")} /{" "}
                     {String(filtered.length).padStart(2, "0")}
                   </span>
                   <span style={{ color: p.isLive ? "#ffffff" : "var(--ink-secondary)" }}>
@@ -350,26 +350,25 @@ export function InfiniteSpatialGallery({
                   </span>
                 </div>
 
-                <TileArtCanvas slug={p.slug} index={tile.projectIndex} />
+                <div className="pf-plate-art-wrap">
+                  <TileArtCanvas slug={p.slug} index={tile.projectIndex} />
+                  <span className="pf-plate-hover-tag">OPEN ↗</span>
+                </div>
 
-                <div className="pf-spatial-tile-body">
-                  <h3 className="pf-spatial-tile-title">{p.title}</h3>
+                <div className="pf-plate-body">
+                  <h3 className="pf-plate-title">{p.title}</h3>
                   {p.hackathon ? (
-                    <p className="pf-spatial-tile-event" data-field="hackathon">
+                    <p className="pf-plate-event" data-field="hackathon">
                       {p.hackathon}
                     </p>
                   ) : null}
-                  <p className="pf-spatial-tile-summary" data-field="tagline">
+                  <p className="pf-plate-summary" data-field="tagline">
                     {summary}
                   </p>
                   {stack.length > 0 ? (
-                    <div className="pf-spatial-tile-stack">
-                      {stack.map((tech) => (
-                        <span key={tech} className="pf-tech-pill">
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+                    <p className="pf-plate-stack">
+                      {stack.slice(0, 4).join(" / ")}
+                    </p>
                   ) : null}
                 </div>
               </article>
@@ -378,7 +377,7 @@ export function InfiniteSpatialGallery({
         </div>
       </div>
 
-      {/* FLOATING PROJECT DETAIL DRAWER */}
+      {/* SHARP ARCHITECTURAL DETAIL DRAWER */}
       {selectedProject ? (
         <aside
           className="pf-specimen-drawer"
@@ -394,7 +393,7 @@ export function InfiniteSpatialGallery({
             </span>
             <button
               type="button"
-              className="pf-mode-pill"
+              className="pf-tab-btn"
               data-active="true"
               onClick={() => {
                 playClick();
@@ -411,20 +410,16 @@ export function InfiniteSpatialGallery({
             {selectedProject.longDescription || summarizeProject(selectedProject)}
           </p>
 
-          <div className="pf-spatial-tile-stack" style={{ marginTop: 14 }}>
-            {extractProjectStack(selectedProject).map((tech) => (
-              <span key={tech} className="pf-tech-pill">
-                {tech}
-              </span>
-            ))}
-          </div>
+          <p className="pf-plate-stack" style={{ marginTop: 14 }}>
+            {extractProjectStack(selectedProject).join(" / ")}
+          </p>
 
           <div className="pf-specimen-drawer-actions">
             {selectedProject.liveUrl && selectedProject.isLive ? (
               <a
                 href={`/go/${selectedProject.slug}`}
                 rel="noopener noreferrer"
-                className="pf-btn-primary"
+                className="pf-btn-sharp"
                 data-action="visit-live"
                 onClick={() => playClick()}
               >

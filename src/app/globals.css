@@ -1,15 +1,83 @@
+/* ============================================================
+   SELF-HOSTED TYPOGRAPHY — SYNE (DISPLAY) + SPACE GROTESK + IBM PLEX MONO
+   ============================================================ */
+
 @font-face {
-  font-family: "Inter";
-  src: url("/fonts/inter-latin-300-normal.woff2") format("woff2");
+  font-family: "Syne";
+  src: url("/fonts/syne-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Syne";
+  src: url("/fonts/syne-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Syne";
+  src: url("/fonts/syne-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Syne";
+  src: url("/fonts/syne-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Syne";
+  src: url("/fonts/syne-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-300-normal.woff2") format("woff2");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Inter";
-  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -56,18 +124,17 @@
 
 :root {
   --bg-void: #050507;
-  --bg-plate: #0d0d11;
-  --bg-elevated: #16161c;
+  --bg-plate: #0c0c10;
+  --bg-elevated: #141419;
 
-  /* High-contrast, effortlessly legible monochrome palette */
   --ink-peak: #ffffff;
   --ink-primary: #f2f2ee;
-  --ink-secondary: #c8c8c2;
-  --ink-muted: #92928c;
+  --ink-secondary: #c4c4be;
+  --ink-muted: #8c8c86;
 
-  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline: rgba(255, 255, 255, 0.11);
   --hairline-mid: rgba(255, 255, 255, 0.24);
-  --hairline-strong: rgba(255, 255, 255, 0.5);
+  --hairline-strong: rgba(255, 255, 255, 0.55);
 
   --text-primary: var(--ink-peak);
   --text-secondary: var(--ink-secondary);
@@ -78,13 +145,13 @@
   --accent-danger: var(--ink-secondary);
   --border-subtle: var(--hairline);
   --border-strong: var(--hairline-mid);
-  --bg-glass: rgba(18, 18, 22, 0.78);
+  --bg-glass: rgba(14, 14, 18, 0.8);
 
-  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-display: "Syne", "Space Grotesk", sans-serif;
+  --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --header-h: 52px;
+  --header-h: 54px;
 }
 
 *,
@@ -130,6 +197,11 @@ button {
   border: none;
   cursor: pointer;
   padding: 0;
+}
+
+.pf-text-stroke {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.86);
 }
 
 /* Precision Reticle Cursor */
@@ -293,7 +365,10 @@ button {
   transition: width 0.08s linear;
 }
 
-/* Crisp Glass Navigation Bar with Unmissable CONTACT Button */
+/* ============================================================
+   MATHEMATICALLY DEAD-CENTER 3-COLUMN NAVIGATION BAR
+   ============================================================ */
+
 .pf-header {
   position: fixed;
   top: 0;
@@ -301,28 +376,33 @@ button {
   right: 0;
   z-index: 200;
   height: var(--header-h);
-  background: rgba(5, 5, 7, 0.84);
-  backdrop-filter: blur(16px);
+  background: rgba(5, 5, 7, 0.78);
+  backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--hairline);
 }
 
 .pf-header-inner {
   height: 100%;
   width: 100%;
-  padding: 0 clamp(16px, 3vw, 40px);
-  display: flex;
+  padding: 0 clamp(20px, 3.5vw, 48px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
 }
 
 .pf-brand {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  justify-self: start;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-peak);
+}
+
+.pf-nav-center {
+  justify-self: center;
 }
 
 .pf-nav-list {
@@ -331,14 +411,14 @@ button {
   padding: 0;
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 32px;
 }
 
 .pf-nav-link {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-secondary);
   padding: 4px 0;
@@ -356,15 +436,28 @@ button {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2px;
+  bottom: -4px;
   height: 1px;
   background: var(--ink-peak);
 }
 
 .pf-hud-controls {
+  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .pf-header-inner {
+    grid-template-columns: auto 1fr auto;
+  }
+  .pf-nav-list {
+    gap: 16px;
+  }
+  .pf-hud-btn {
+    display: none;
+  }
 }
 
 .pf-hud-btn {
@@ -385,6 +478,7 @@ button {
   color: var(--ink-peak);
 }
 
+/* Sharp architectural CONTACT CTA (no generic rounded SaaS pill) */
 .pf-nav-contact-cta {
   display: inline-flex;
   align-items: center;
@@ -395,15 +489,14 @@ button {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  border-radius: 999px;
-  transition: transform 0.18s ease, opacity 0.18s ease;
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .pf-nav-contact-cta:hover {
+  opacity: 0.88;
   transform: translateY(-1px);
-  opacity: 0.9;
 }
 
 .pf-status-glyph {
@@ -414,8 +507,39 @@ button {
   background: var(--ink-peak);
 }
 
+/* Borderless architectural tab button (replaces ugly pill boxes everywhere) */
+.pf-tab-btn {
+  position: relative;
+  padding: 5px 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  transition: color 0.18s ease;
+}
+
+.pf-tab-btn:hover {
+  color: var(--ink-primary);
+}
+
+.pf-tab-btn[data-active="true"] {
+  color: var(--ink-peak);
+}
+
+.pf-tab-btn[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--ink-peak);
+}
+
 /* ============================================================
-   600VH SCROLL-DRIVEN 3D SHOWCASE (3 TOGGLABLE CONCEPTS)
+   600VH SCROLL-DRIVEN 3D SHOWCASE (BORDERLESS EDITORIAL HUD)
    ============================================================ */
 
 .pf-scroll-runway {
@@ -443,100 +567,75 @@ button {
   display: block;
 }
 
-/* Clean, Iconic, High-Contrast Hero Identity */
+/* Monumental Sculptural Syne Hero Lockup */
 .pf-hero-float {
   position: absolute;
-  top: 78px;
+  top: 86px;
   left: clamp(20px, 4vw, 52px);
   z-index: 15;
   pointer-events: none;
-  max-width: 540px;
+  max-width: 580px;
   will-change: transform, opacity;
 }
 
 .pf-hero-eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.24em;
   color: var(--ink-secondary);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
 }
 
 .pf-hero-display-name {
   margin: 0;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(34px, 4.4vw, 60px);
+  font-weight: 800;
+  font-size: clamp(38px, 5vw, 72px);
   letter-spacing: -0.04em;
-  line-height: 1.02;
+  line-height: 0.92;
   color: var(--ink-peak);
-  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.92);
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.85);
 }
 
 .pf-hero-subtitle {
-  margin: 10px 0 0;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  margin: 14px 0 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
   font-weight: 400;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--ink-secondary);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
 }
 
-/* Top-Right Togglable 3D Concept Switcher */
+/* Top-Right Borderless 3D Concept Rail */
 .pf-concept-switcher {
   position: absolute;
-  top: 78px;
+  top: 86px;
   right: clamp(20px, 4vw, 52px);
   z-index: 16;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px;
-  background: rgba(12, 12, 16, 0.78);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--hairline-mid);
-  border-radius: 999px;
+  gap: 24px;
 }
 
-.pf-mode-pill {
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-  border: 1px solid transparent;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-}
-
-.pf-mode-pill:hover {
-  color: var(--ink-peak);
-  border-color: var(--hairline-mid);
-}
-
-.pf-mode-pill[data-active="true"] {
-  background: var(--ink-peak);
-  color: var(--bg-void);
-  font-weight: 600;
-}
-
-/* Bottom-Left Active Project Card Overlay (Crystal Clear Legibility) */
+/* Bottom-Left Frameless Editorial Readout (ZERO BLACK RECTANGLE) */
 .pf-float-bl {
   position: absolute;
-  bottom: 36px;
+  bottom: 38px;
   left: clamp(20px, 4vw, 52px);
   z-index: 16;
-  max-width: 480px;
-  padding: 16px 20px;
-  background: rgba(10, 10, 14, 0.78);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--hairline-mid);
-  border-radius: 12px;
+  max-width: 460px;
+  padding-left: 18px;
+  border-left: 2px solid var(--ink-peak);
+  background: radial-gradient(
+    ellipse 120% 120% at 0% 100%,
+    rgba(5, 5, 7, 0.78) 0%,
+    rgba(5, 5, 7, 0) 78%
+  );
 }
 
 .pf-active-meta {
@@ -544,36 +643,39 @@ button {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   color: var(--ink-secondary);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
 }
 
 .pf-active-title {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(22px, 2.4vw, 30px);
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: clamp(26px, 2.8vw, 38px);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  margin: 0 0 8px;
   color: var(--ink-peak);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
 }
 
 .pf-active-tagline {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--ink-secondary);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-primary);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.98);
 }
 
 .pf-inline-links {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-top: 12px;
+  gap: 22px;
+  margin-top: 14px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -590,36 +692,31 @@ button {
   border-color: var(--ink-peak);
 }
 
-/* Bottom-Right Render Style Toggle */
+/* Bottom-Right Borderless Render Style Rail */
 .pf-float-br {
   position: absolute;
-  bottom: 36px;
+  bottom: 38px;
   right: clamp(20px, 4vw, 52px);
   z-index: 16;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 10px;
+  gap: 12px;
 }
 
 .pf-shader-tabs {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px;
-  background: rgba(12, 12, 16, 0.78);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--hairline-mid);
-  border-radius: 999px;
+  gap: 20px;
 }
 
 .pf-scroll-hint {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   color: var(--ink-secondary);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
 }
 
 .pf-scroll-vernier {
@@ -628,20 +725,20 @@ button {
   top: 50%;
   transform: translateY(-50%);
   height: 180px;
-  width: 2px;
+  width: 1.5px;
   background: var(--hairline);
   z-index: 15;
   pointer-events: none;
 }
 
 .pf-scroll-vernier-fill {
-  width: 2px;
+  width: 1.5px;
   background: var(--ink-peak);
   transition: height 0.08s linear;
 }
 
 /* ============================================================
-   OMNIDIRECTIONAL 2D INFINITE ARCHIVE (FROSTED GLASS TILES)
+   OMNIDIRECTIONAL 2D INFINITE ARCHIVE (BORDERLESS GALLERY PLATES)
    ============================================================ */
 
 .pf-spatial-root {
@@ -669,13 +766,13 @@ button {
   left: 0;
   right: 0;
   z-index: 20;
-  padding: 20px clamp(20px, 4vw, 52px);
+  padding: 22px clamp(20px, 4vw, 52px);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  background: linear-gradient(180deg, rgba(5, 5, 7, 0.95) 0%, rgba(5, 5, 7, 0) 100%);
+  background: linear-gradient(180deg, rgba(5, 5, 7, 0.96) 0%, rgba(5, 5, 7, 0) 100%);
   pointer-events: none;
 }
 
@@ -689,14 +786,14 @@ button {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   color: var(--ink-peak);
 }
 
 .pf-spatial-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 20px;
 }
 
 .pf-spatial-hud-right {
@@ -724,10 +821,10 @@ button {
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0%, transparent 65%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 72px 72px, 72px 72px;
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, transparent 65%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 84px 84px, 84px 84px;
 }
 
 .pf-spatial-plane {
@@ -737,139 +834,159 @@ button {
   will-change: transform;
 }
 
-/* Alive Frosted Glass Tile with Cursor-Following Radial Spotlight */
-.pf-spatial-tile {
+/* Borderless Editorial Gallery Plate — ZERO BOXES, ZERO ROUNDED CORNERS */
+.pf-spatial-plate {
   position: absolute;
   top: 0;
   left: 0;
-  padding: 16px;
-  border-radius: 14px;
-  background: linear-gradient(
-    145deg,
-    rgba(28, 28, 34, 0.86) 0%,
-    rgba(13, 13, 17, 0.92) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
   gap: 10px;
   cursor: pointer;
-  overflow: hidden;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+  background: transparent;
+  border: none;
+  padding: 0;
 }
 
-.pf-spatial-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.14),
-    transparent 65%
-  );
-  opacity: 0;
-  transition: opacity 0.22s ease;
-  pointer-events: none;
-}
-
-.pf-spatial-tile:hover {
-  border-color: rgba(255, 255, 255, 0.58);
-  box-shadow: 0 24px 64px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.7);
-}
-
-.pf-spatial-tile:hover::before {
-  opacity: 1;
-}
-
-.pf-spatial-tile-meta {
+.pf-plate-head {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.16em;
   color: var(--ink-secondary);
+  transition: border-color 0.25s ease;
+}
+
+.pf-spatial-plate:hover .pf-plate-head {
+  border-color: var(--ink-peak);
+}
+
+.pf-plate-art-wrap {
+  position: relative;
+  width: 100%;
+  height: 204px;
+  overflow: hidden;
+  background: #08080b;
+}
+
+.pf-plate-art-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.18),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.pf-spatial-plate:hover .pf-plate-art-wrap::after {
+  opacity: 1;
 }
 
 .pf-spatial-art {
   width: 100%;
-  height: 164px;
+  height: 100%;
   display: block;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
 }
 
-.pf-spatial-tile-body {
+.pf-spatial-plate:hover .pf-spatial-art {
+  transform: scale(1.04);
+  filter: brightness(1.14);
+}
+
+.pf-plate-hover-tag {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 5px 10px;
+  background: var(--ink-peak);
+  color: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.pf-spatial-plate:hover .pf-plate-hover-tag {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pf-plate-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   flex: 1;
 }
 
-.pf-spatial-tile-title {
+.pf-plate-title {
   margin: 2px 0 0;
   font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--ink-peak);
 }
 
-.pf-spatial-tile-event {
+.pf-plate-event {
   margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.pf-plate-summary {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pf-plate-stack {
+  margin: auto 0 0;
+  padding-top: 8px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
 }
 
-.pf-spatial-tile-summary {
-  margin: 2px 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--ink-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.pf-spatial-tile-stack {
-  margin-top: auto;
-  padding-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.pf-tech-pill {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--ink-primary);
-}
-
-/* Floating Project Detail Drawer */
+/* Sharp Architectural Detail Drawer */
 .pf-specimen-drawer {
   position: absolute;
-  right: clamp(16px, 3vw, 36px);
-  bottom: clamp(16px, 3vw, 36px);
+  right: clamp(16px, 3vw, 40px);
+  bottom: clamp(16px, 3vw, 40px);
   z-index: 30;
-  width: min(480px, calc(100vw - 32px));
-  padding: 24px 26px;
-  border-radius: 16px;
-  background: rgba(14, 14, 18, 0.96);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
+  width: min(490px, calc(100vw - 32px));
+  padding: 28px 30px;
+  background: rgba(8, 8, 11, 0.96);
+  backdrop-filter: blur(22px);
+  border-left: 2px solid var(--ink-peak);
+  border-top: 1px solid var(--hairline-mid);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85);
 }
 
 .pf-specimen-drawer-head {
@@ -879,50 +996,45 @@ button {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   color: var(--ink-secondary);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .pf-specimen-drawer-title {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 400;
-  letter-spacing: -0.025em;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: var(--ink-peak);
 }
 
 .pf-specimen-drawer-summary {
   margin: 8px 0 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--ink-primary);
 }
 
 .pf-specimen-drawer-actions {
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
   border-top: 1px solid var(--hairline);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
 }
 
 /* ============================================================
-   BOLD, UNMISSABLE CONTACT & RESUME CREDENTIALS SHOWCASE
+   MONUMENTAL BORDERLESS CONTACT LEDGER (ZERO BOXES, ZERO PILLS)
    ============================================================ */
 
 .pf-contact-showcase {
   position: relative;
-  background: radial-gradient(
-      ellipse 80% 50% at 50% 0%,
-      rgba(255, 255, 255, 0.06) 0%,
-      transparent 70%
-    ),
-    var(--bg-void);
-  border-top: 1px solid var(--hairline-mid);
+  background: var(--bg-void);
+  border-top: 1px solid var(--hairline);
 }
 
 .pf-contact-hero {
@@ -930,210 +1042,221 @@ button {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 32px;
-  padding-bottom: 48px;
-  border-bottom: 1px solid var(--hairline);
+  gap: 36px;
+  padding-bottom: 56px;
 }
 
 .pf-contact-eyebrow {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
   color: var(--ink-secondary);
 }
 
 .pf-contact-headline {
-  margin: 0 0 16px;
+  margin: 0 0 20px;
   font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(44px, 6.5vw, 88px);
+  font-weight: 800;
+  font-size: clamp(52px, 8.5vw, 124px);
   letter-spacing: -0.045em;
-  line-height: 0.98;
+  line-height: 0.9;
   color: var(--ink-peak);
 }
 
 .pf-contact-lead {
   margin: 0;
-  max-width: 620px;
-  font-size: 15px;
-  line-height: 1.65;
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.6;
   color: var(--ink-secondary);
 }
 
 .pf-contact-cta-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  align-items: center;
+  gap: 22px;
 }
 
-.pf-btn-lg {
-  padding: 14px 24px !important;
-  font-size: 11px !important;
-  border-radius: 999px;
-}
-
-.pf-btn-outline {
+.pf-btn-sharp {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
-  border: 1px solid var(--hairline-strong);
+  padding: 13px 22px;
+  background: var(--ink-peak);
+  color: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.pf-btn-sharp:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.pf-btn-hairline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hairline-strong);
   color: var(--ink-peak);
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: opacity 0.18s ease;
 }
 
-.pf-btn-outline:hover {
+.pf-btn-hairline:hover {
+  opacity: 0.72;
+}
+
+/* Full-width architectural rows that invert on hover */
+.pf-contact-ledger {
+  border-top: 1px solid var(--hairline-mid);
+}
+
+.pf-contact-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 56px 140px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 26px 16px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  transition: background 0.22s ease, color 0.22s ease, padding-left 0.22s ease;
+}
+
+@media (max-width: 780px) {
+  .pf-contact-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px 14px;
+  }
+  .pf-contact-row-label,
+  .pf-contact-row-act {
+    grid-column: 2;
+  }
+}
+
+.pf-contact-row:hover {
   background: var(--ink-peak);
   color: var(--bg-void);
+  padding-left: 26px;
 }
 
-.pf-contact-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 40px;
-}
-
-@media (max-width: 1080px) {
-  .pf-contact-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .pf-contact-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.pf-contact-card {
-  padding: 22px;
-  border-radius: 14px;
-  background: linear-gradient(
-    145deg,
-    rgba(28, 28, 34, 0.85) 0%,
-    rgba(13, 13, 17, 0.92) 100%
-  );
-  border: 1px solid var(--hairline-mid);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.pf-contact-card:hover {
-  border-color: var(--ink-peak);
-  transform: translateY(-3px);
-}
-
-.pf-contact-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.pf-contact-card-label {
+.pf-contact-row-idx {
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+}
+
+.pf-contact-row-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.18em;
   color: var(--ink-secondary);
 }
 
-.pf-copy-btn {
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--hairline-mid);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--ink-primary);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.pf-copy-btn:hover {
-  background: var(--ink-peak);
-  color: var(--bg-void);
-}
-
-.pf-contact-card-value {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 500;
+.pf-contact-row-val {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.6vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--ink-peak);
   word-break: break-word;
 }
 
-.pf-contact-card-action {
-  margin-top: auto;
+.pf-contact-row-act {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.16em;
   color: var(--ink-secondary);
 }
 
-.pf-contact-card:hover .pf-contact-card-action {
-  color: var(--ink-peak);
+.pf-contact-row:hover .pf-contact-row-idx,
+.pf-contact-row:hover .pf-contact-row-label,
+.pf-contact-row:hover .pf-contact-row-val,
+.pf-contact-row:hover .pf-contact-row-act {
+  color: var(--bg-void);
 }
 
-/* Resume Strip */
-.pf-resume-strip {
-  margin-top: 56px;
-  padding-top: 44px;
-  border-top: 1px solid var(--hairline);
+/* Borderless 4-Column Architectural Stack Matrix */
+.pf-stack-matrix {
+  margin-top: 68px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 48px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
 }
 
-@media (max-width: 900px) {
-  .pf-resume-strip {
+@media (max-width: 960px) {
+  .pf-stack-matrix {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .pf-stack-matrix {
     grid-template-columns: 1fr;
   }
 }
 
-.pf-resume-label {
-  margin: 0 0 8px;
+.pf-stack-col {
+  border-top: 1px solid var(--hairline);
+  padding-top: 18px;
+}
+
+.pf-stack-col-head {
+  margin: 0 0 14px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   color: var(--ink-muted);
 }
 
-.pf-resume-title {
-  margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--ink-peak);
-}
-
-.pf-resume-text {
+.pf-stack-col-list {
+  list-style: none;
   margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink-secondary);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14.5px;
+  color: var(--ink-primary);
 }
 
-.pf-resume-links {
-  margin-top: 24px;
+.pf-contact-footbar {
+  margin-top: 60px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
   gap: 18px;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
+}
+
+.pf-resume-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
 }
 
 .pf-resume-status {
@@ -1141,36 +1264,8 @@ button {
   font-weight: 500;
 }
 
-.pf-resume-skills {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-
-@media (max-width: 600px) {
-  .pf-resume-skills {
-    grid-template-columns: 1fr;
-  }
-}
-
-.pf-skill-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.pf-skill-tag {
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid var(--hairline);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-primary);
-}
-
 /* ============================================================
-   SHARED LAYOUT & SUBPAGE HELPERS
+   SHARED LAYOUT & SUBPAGE HELPERS (SHARP ARCHITECTURAL)
    ============================================================ */
 
 .pf-main {
@@ -1178,7 +1273,7 @@ button {
   z-index: 10;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 84px clamp(20px, 4vw, 52px) 96px;
+  padding: 88px clamp(20px, 4vw, 52px) 96px;
 }
 
 .pf-main-full {
@@ -1192,14 +1287,13 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
-  border-radius: 999px;
+  padding: 11px 20px;
   background: var(--ink-peak);
   color: var(--bg-void);
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
@@ -1228,12 +1322,11 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--hairline-mid);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--hairline-mid);
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-primary);
 }
@@ -1269,9 +1362,9 @@ button {
 .pf-select {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid var(--hairline-mid);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
+  border: none;
+  border-bottom: 1px solid var(--hairline-mid);
+  background: rgba(255, 255, 255, 0.03);
   color: var(--ink-peak);
   font-family: var(--font-mono);
   font-size: 13px;
@@ -1281,18 +1374,20 @@ button {
 .pf-input:focus,
 .pf-textarea:focus,
 .pf-select:focus {
-  border-color: var(--ink-peak);
+  border-bottom-color: var(--ink-peak);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .pf-markdown {
   color: var(--ink-primary);
   line-height: 1.78;
-  font-size: 15px;
+  font-size: 15.5px;
 }
 
 .pf-markdown h1,
 .pf-markdown h2,
 .pf-markdown h3 {
+  font-family: var(--font-display);
   color: var(--ink-peak);
   margin-top: 1.8em;
 }
@@ -1301,23 +1396,20 @@ button {
   font-family: var(--font-mono);
   background: rgba(255, 255, 255, 0.08);
   padding: 2px 6px;
-  border-radius: 4px;
   color: var(--ink-peak);
 }
 
 .pf-markdown pre {
   background: var(--bg-plate);
-  border: 1px solid var(--hairline);
-  border-radius: 10px;
+  border-left: 2px solid var(--hairline-mid);
   padding: 16px;
   overflow-x: auto;
 }
 
 .pf-lang-bar {
   display: flex;
-  height: 4px;
+  height: 3px;
   background: var(--hairline);
-  border-radius: 999px;
   overflow: hidden;
   gap: 2px;
 }
@@ -1327,8 +1419,8 @@ button {
   position: fixed;
   inset: 0;
   z-index: 5000;
-  background: rgba(5, 5, 7, 0.86);
-  backdrop-filter: blur(14px);
+  background: rgba(5, 5, 7, 0.88);
+  backdrop-filter: blur(16px);
   display: grid;
   place-items: start center;
   padding-top: 14vh;
@@ -1336,8 +1428,8 @@ button {
 
 .pf-cmdk-modal {
   width: min(620px, 92vw);
-  border: 1px solid var(--hairline-strong);
-  border-radius: 14px;
+  border-top: 2px solid var(--ink-peak);
+  border-bottom: 1px solid var(--hairline-mid);
   background: var(--bg-plate);
   overflow: hidden;
 }
@@ -1356,7 +1448,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 16px;
+  padding: 12px 18px;
   font-family: var(--font-mono);
   font-size: 12px;
   text-align: left;
@@ -1411,7 +1503,7 @@ button {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ink-secondary);
   margin: 0 0 10px;
@@ -1419,19 +1511,17 @@ button {
 
 .pf-hero-title {
   font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(32px, 4.5vw, 56px);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  margin: 0 0 14px;
+  font-weight: 800;
+  font-size: clamp(34px, 5vw, 64px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  margin: 0 0 16px;
   color: var(--ink-peak);
 }
 
 .pf-telemetry-panel {
-  border: 1px solid var(--hairline-mid);
-  border-radius: 12px;
-  padding: 18px 20px;
-  background: rgba(18, 18, 22, 0.72);
+  border-top: 1px solid var(--hairline-mid);
+  padding: 18px 0;
   font-family: var(--font-mono);
   font-size: 11.5px;
   display: grid;
@@ -1486,14 +1576,12 @@ button {
 .pf-matrix-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 24px;
+  gap: 32px;
 }
 
 .pf-matrix-card {
-  border: 1px solid var(--hairline-mid);
-  border-radius: 14px;
-  padding: 20px;
-  background: rgba(18, 18, 22, 0.72);
+  border-top: 1px solid var(--hairline-mid);
+  padding: 20px 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1501,14 +1589,15 @@ button {
 }
 
 .pf-card-title {
-  font-size: 20px;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
   margin: 0;
   color: var(--ink-peak);
 }
 
 .pf-card-tagline {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--ink-secondary);
   margin: 6px 0 0;
   line-height: 1.55;

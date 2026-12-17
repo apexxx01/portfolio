@@ -59,7 +59,7 @@ export function SiteHeader({
           <span>SHRIDHAR H RAIKAR</span>
         </Link>
 
-        <nav aria-label="Primary" data-nav="primary">
+        <nav aria-label="Primary" data-nav="primary" className="pf-nav-center">
           <ul className="pf-nav-list">
             {NAV_ITEMS.map((item) => {
               const active =
