@@ -150,9 +150,9 @@ export function AsciiMasthead({
         drawH,
       );
 
-      // Dense grid so the bold DRUK/APEX letterforms feel weighty & unmistakable
+      // Ultra-crisp dense grid so every letterform (even 'S', 'E', 'A', 'R') reads razor-sharp
       const img = octx.getImageData(0, 0, off.width, off.height).data;
-      const step = Math.max(7, Math.min(10, Math.floor(h / 20)));
+      const step = Math.max(6, Math.min(8, Math.floor(h / 24)));
       const next: GlyphParticle[] = [];
 
       let seed = text.length * 1337 + 77;

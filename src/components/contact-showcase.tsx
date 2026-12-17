@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AsciiMasthead } from "@/components/ascii-masthead";
 import { playClick, playHoverTick } from "@/lib/sound";
 
@@ -11,23 +11,35 @@ interface ContactShowcaseProps {
   overallHealth: string;
 }
 
-const STACK_COLUMNS = [
+const CAPABILITIES = [
   {
-    group: "LANGUAGES",
-    items: ["Python", "TypeScript", "JavaScript", "HTML", "CSS"],
+    idx: "01",
+    label: "LANGUAGES",
+    items: "Python / TypeScript / JavaScript / HTML / CSS",
   },
   {
-    group: "INFRASTRUCTURE",
-    items: ["Git & GitHub Actions", "Docker", "Node.js", "React", "Vercel", "QNX 8.0", "WebXR"],
+    idx: "02",
+    label: "INFRASTRUCTURE",
+    items: "Git & GitHub Actions / Docker / Node.js / React / Vercel / QNX 8.0 / WebXR",
   },
   {
-    group: "AI & AGENTS",
-    items: ["LLM Agents", "MCP Servers", "Prompt Injection Defences", "Gemini API", "Amazon Bedrock"],
+    idx: "03",
+    label: "AI & AGENTS",
+    items: "LLM Agents / MCP Servers / Prompt Injection Defences / Gemini API / Amazon Bedrock",
   },
   {
-    group: "VERIFICATION",
-    items: ["pytest", "Vitest", "Held-out Test Sets", "Confidence Intervals", "Property Tests"],
+    idx: "04",
+    label: "VERIFICATION",
+    items: "pytest / Vitest / Held-out Test Sets / Confidence Intervals / Property Tests",
   },
+];
+
+const SOCIALS = [
+  { idx: "01", name: "GITHUB", handle: "@apexxx01", href: "/github" as string | null, copy: null as string | null },
+  { idx: "02", name: "LINKEDIN", handle: "shridhar-raikar", href: null as string | null, copy: "shridhar-raikar" },
+  { idx: "03", name: "DEV.TO", handle: "@apexdoesstuff", href: "/devto" as string | null, copy: null as string | null },
+  { idx: "04", name: "HUGGING FACE", handle: "@theundisputedgoat", href: "/hf" as string | null, copy: null as string | null },
+  { idx: "05", name: "KAGGLE", handle: "@apex001", href: "/kaggle" as string | null, copy: null as string | null },
 ];
 
 export function ContactShowcase({
@@ -36,6 +48,27 @@ export function ContactShowcase({
   overallHealth,
 }: ContactShowcaseProps) {
   const [copied, setCopied] = useState<string | null>(null);
+  const [istTime, setIstTime] = useState<string>("");
+
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        const fmt = new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        }).format(new Date());
+        setIstTime(fmt);
+      } catch {
+        setIstTime("");
+      }
+    };
+    updateClock();
+    const id = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const handleCopy = async (val: string) => {
     playClick();
@@ -54,130 +87,126 @@ export function ContactShowcase({
       data-section="profile"
       className="pf-contact-showcase"
     >
-      {/* DEDICATED FULL-WIDTH ASCII-PARTICLE MASTHEAD */}
+      {/* UNIFIED 168PX FULL-WIDTH ASCII-PARTICLE MASTHEAD */}
       <div className="pf-section-masthead-wrap">
         <h2 className="pf-hero-display-name">
-          <AsciiMasthead text="LET'S TALK" height={184} tracking={0.07} />
+          <AsciiMasthead text="LET'S TALK" height={168} tracking={0.055} />
         </h2>
       </div>
 
-      {/* COMPLETELY BOXLESS, BORDERLESS OPEN EDITORIAL CONTACT LAYOUT */}
-      <div className="pf-main pf-contact-open">
-        <div
-          className="pf-contact-open-grid"
-          data-section="status-summary"
-          data-health-overall={overallHealth}
-        >
-          {/* LEFT: DIRECT CHANNELS (ZERO BOXES, ZERO SOLID BUTTONS) */}
-          <div className="pf-contact-direct-col">
-            <p className="pf-contact-eyebrow">BANGALORE, INDIA · AVAILABLE</p>
-            <p className="pf-contact-lead" data-field="bio">
-              Building AI security systems, deterministic infrastructure, and
-              fast software. Reach out directly for collaborations, engineering
-              roles, or hard problems.
-            </p>
-
-            <div className="pf-contact-big-links">
-              <button
-                type="button"
-                className="pf-contact-big-link"
-                onMouseEnter={() => playHoverTick()}
-                onClick={() => handleCopy("shridharraikar2008@gmail.com")}
-              >
-                <span className="pf-contact-big-kicker">
-                  EMAIL {copied === "shridharraikar2008@gmail.com" ? "· COPIED ✓" : "· CLICK TO COPY"}
-                </span>
-                <span className="pf-contact-big-val">shridharraikar2008@gmail.com</span>
-              </button>
-
-              <button
-                type="button"
-                className="pf-contact-big-link"
-                onMouseEnter={() => playHoverTick()}
-                onClick={() => handleCopy("+91 7996060888")}
-              >
-                <span className="pf-contact-big-kicker">
-                  PHONE {copied === "+91 7996060888" ? "· COPIED ✓" : "· CLICK TO COPY"}
-                </span>
-                <span className="pf-contact-big-val">+91 7996060888</span>
-              </button>
-            </div>
-
-            <div className="pf-contact-action-row">
-              <Link
-                href="/contact"
-                className="pf-contact-text-cta"
-                onClick={() => playClick()}
-              >
-                SEND A DIRECT MESSAGE →
-              </Link>
-              <a
-                href="/resume"
-                className="pf-inline-link"
-                onClick={() => playClick()}
-              >
-                RESUME ↗
-              </a>
-            </div>
-          </div>
-
-          {/* RIGHT: SOCIALS & PRESENCE (OPEN, ZERO BORDERS) */}
-          <div className="pf-contact-links-col">
-            <p className="pf-contact-eyebrow">PROFILES &amp; CODE</p>
-            <ul className="pf-contact-clean-list">
-              <li>
-                <a href="/github" className="pf-contact-clean-item" onMouseEnter={() => playHoverTick()}>
-                  <span>GitHub</span>
-                  <span>@apexxx01 ↗</span>
-                </a>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className="pf-contact-clean-item"
-                  onMouseEnter={() => playHoverTick()}
-                  onClick={() => handleCopy("shridhar-raikar")}
-                >
-                  <span>LinkedIn</span>
-                  <span>{copied === "shridhar-raikar" ? "COPIED ✓" : "shridhar-raikar"}</span>
-                </button>
-              </li>
-              <li>
-                <a href="/devto" className="pf-contact-clean-item" onMouseEnter={() => playHoverTick()}>
-                  <span>Dev.to</span>
-                  <span>@apexdoesstuff ↗</span>
-                </a>
-              </li>
-              <li>
-                <a href="/hf" className="pf-contact-clean-item" onMouseEnter={() => playHoverTick()}>
-                  <span>Hugging Face</span>
-                  <span>@theundisputedgoat ↗</span>
-                </a>
-              </li>
-              <li>
-                <a href="/kaggle" className="pf-contact-clean-item" onMouseEnter={() => playHoverTick()}>
-                  <span>Kaggle</span>
-                  <span>@apex001 ↗</span>
-                </a>
-              </li>
-            </ul>
-
-            <p className="pf-resume-status" style={{ marginTop: 28 }}>
-              ● {healthyCount}/{totalMonitored} DEPLOYMENTS LIVE
-            </p>
+      <div
+        className="pf-main pf-contact-redesign"
+        data-section="status-summary"
+        data-health-overall={overallHealth}
+      >
+        {/* LIVE TELEMETRY & EDITORIAL STATEMENT BAR */}
+        <div className="pf-contact-top-strip">
+          <p className="pf-contact-statement" data-field="bio">
+            Building AI security systems, deterministic infrastructure, and fast
+            software in Bangalore. Reach out directly for collaborations,
+            engineering roles, or hard problems.
+          </p>
+          <div className="pf-contact-meta-right">
+            <span className="pf-contact-clock">
+              ● BLR · {istTime || "IST"} IST
+            </span>
+            <span className="pf-contact-live-stat">
+              {healthyCount}/{totalMonitored} DEPLOYMENTS LIVE
+            </span>
           </div>
         </div>
 
-        {/* BORDERLESS OPEN STACK MATRIX (ZERO TOP BORDERS, ZERO BOXES) */}
-        <div className="pf-stack-matrix pf-stack-open">
-          {STACK_COLUMNS.map((col) => (
-            <div key={col.group} className="pf-stack-col-open">
-              <p className="pf-stack-col-head">{col.group}</p>
-              <ul className="pf-stack-col-list">
-                {col.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+        {/* MONUMENTAL KINETIC DIRECT CHANNELS (ZERO BOXES, HOVER SWEEP) */}
+        <div className="pf-contact-channels">
+          <button
+            type="button"
+            className="pf-channel-band"
+            onMouseEnter={() => playHoverTick()}
+            onClick={() => handleCopy("shridharraikar2008@gmail.com")}
+          >
+            <span className="pf-channel-tag">01 // DIRECT EMAIL</span>
+            <span className="pf-channel-value">shridharraikar2008@gmail.com</span>
+            <span className="pf-channel-cue">
+              {copied === "shridharraikar2008@gmail.com" ? "COPIED ✓" : "COPY ↗"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="pf-channel-band"
+            onMouseEnter={() => playHoverTick()}
+            onClick={() => handleCopy("+91 7996060888")}
+          >
+            <span className="pf-channel-tag">02 // DIRECT PHONE</span>
+            <span className="pf-channel-value">+91 7996060888</span>
+            <span className="pf-channel-cue">
+              {copied === "+91 7996060888" ? "COPIED ✓" : "COPY ↗"}
+            </span>
+          </button>
+
+          <Link
+            href="/contact"
+            className="pf-channel-band"
+            onMouseEnter={() => playHoverTick()}
+            onClick={() => playClick()}
+          >
+            <span className="pf-channel-tag">03 // MESSAGE FORM</span>
+            <span className="pf-channel-value">Send a direct note</span>
+            <span className="pf-channel-cue">OPEN →</span>
+          </Link>
+        </div>
+
+        {/* HORIZONTAL SOCIAL & RESUME INDEX */}
+        <div className="pf-contact-social-strip">
+          {SOCIALS.map((s) =>
+            s.href ? (
+              <a
+                key={s.name}
+                href={s.href}
+                className="pf-social-pill-free"
+                onMouseEnter={() => playHoverTick()}
+                onClick={() => playClick()}
+              >
+                <span className="pf-social-idx">{s.idx}</span>
+                <span className="pf-social-name">{s.name}</span>
+                <span className="pf-social-handle">{s.handle} ↗</span>
+              </a>
+            ) : (
+              <button
+                key={s.name}
+                type="button"
+                className="pf-social-pill-free"
+                onMouseEnter={() => playHoverTick()}
+                onClick={() => s.copy && handleCopy(s.copy)}
+              >
+                <span className="pf-social-idx">{s.idx}</span>
+                <span className="pf-social-name">{s.name}</span>
+                <span className="pf-social-handle">
+                  {copied === s.copy ? "COPIED ✓" : s.handle}
+                </span>
+              </button>
+            ),
+          )}
+          <a
+            href="/resume"
+            className="pf-social-pill-free pf-social-resume"
+            onMouseEnter={() => playHoverTick()}
+            onClick={() => playClick()}
+          >
+            <span className="pf-social-idx">06</span>
+            <span className="pf-social-name">RESUME</span>
+            <span className="pf-social-handle">PDF ↗</span>
+          </a>
+        </div>
+
+        {/* COMPACT EDITORIAL CAPABILITIES INDEX (CLEAN INLINE ROWS, ZERO WALL-OF-TEXT) */}
+        <div className="pf-capabilities-index">
+          {CAPABILITIES.map((cap) => (
+            <div key={cap.idx} className="pf-cap-row">
+              <span className="pf-cap-label">
+                {cap.idx} / {cap.label}
+              </span>
+              <span className="pf-cap-items">{cap.items}</span>
             </div>
           ))}
         </div>

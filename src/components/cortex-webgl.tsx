@@ -1149,7 +1149,7 @@ export function CortexWebGL({
             <AsciiMasthead
               text="SHRIDHAR H RAIKAR"
               dissolve={heroDissolve}
-              height={158}
+              height={168}
               tracking={0.055}
             />
           </h1>

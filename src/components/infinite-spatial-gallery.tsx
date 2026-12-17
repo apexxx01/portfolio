@@ -238,55 +238,71 @@ export function InfiniteSpatialGallery({
       {/* DEDICATED NON-OVERLAPPING ARCHIVE HEADER BAND (SITS CLEANLY ABOVE GALLERY) */}
       <div className="pf-archive-header-band">
         <h2 className="pf-hero-display-name">
-          <AsciiMasthead text="ARCHIVE" height={178} tracking={0.08} />
+          <AsciiMasthead text="ARCHIVE" height={168} tracking={0.055} />
         </h2>
 
-        <div className="pf-spatial-hud-bar">
-          <div className="pf-spatial-filters">
-            <span className="pf-spatial-count">{filtered.length} WORKS</span>
-            {(["all", "live", "no-demo", "wip"] as const).map((status) => (
+        <div className="pf-archive-toolbar">
+          <div className="pf-archive-filter-group" role="group" aria-label="Filter archive by status">
+            {(
+              [
+                ["all", "ALL", projects.length],
+                ["live", "LIVE", projects.filter((p) => p.effectiveStatus === "live").length],
+                ["no-demo", "NO-DEMO", projects.filter((p) => p.effectiveStatus === "no-demo").length],
+                ["wip", "WIP", projects.filter((p) => p.effectiveStatus === "wip").length],
+              ] as const
+            ).map(([status, label, cnt]) => (
               <button
                 key={status}
                 type="button"
-                className="pf-tab-btn"
+                className="pf-archive-ctrl"
                 data-active={String(statusFilter === status)}
+                onMouseEnter={() => playHoverTick()}
                 onClick={() => {
                   playClick();
                   setStatusFilter(status);
                 }}
               >
-                {status.toUpperCase()}
+                <span className="pf-ctrl-dot" aria-hidden="true" />
+                <span>{label}</span>
+                <span className="pf-ctrl-count">{String(cnt).padStart(2, "0")}</span>
               </button>
             ))}
           </div>
 
-          <div className="pf-spatial-actions">
+          <div className="pf-archive-action-group">
             <button
               type="button"
-              className="pf-tab-btn"
+              className="pf-archive-ctrl"
               data-active={String(autoDrift)}
+              onMouseEnter={() => playHoverTick()}
               onClick={() => {
                 playClick();
                 setAutoDrift((v) => !v);
               }}
             >
-              DRIFT:{autoDrift ? "ON" : "OFF"}
+              <span className="pf-ctrl-dot" aria-hidden="true" />
+              <span>AUTO DRIFT</span>
+              <span className="pf-ctrl-count">{autoDrift ? "ON" : "OFF"}</span>
             </button>
+
             <button
               type="button"
-              className="pf-tab-btn"
+              className="pf-archive-ctrl"
+              onMouseEnter={() => playHoverTick()}
               onClick={resetOrigin}
             >
-              RESET
+              <span>↺ CENTER</span>
             </button>
+
             {!fullPage ? (
               <Link
                 href="/projects"
-                className="pf-inline-link"
-                data-primary="true"
+                className="pf-archive-launch"
+                onMouseEnter={() => playHoverTick()}
                 onClick={() => playClick()}
               >
-                FULL ARCHIVE ↗
+                <span>OPEN FULL ARCHIVE</span>
+                <span className="pf-archive-launch-arrow" aria-hidden="true">↗</span>
               </Link>
             ) : null}
           </div>
