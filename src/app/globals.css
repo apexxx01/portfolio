@@ -410,9 +410,12 @@ button {
   right: 0;
   z-index: 200;
   height: var(--header-h);
-  background: rgba(5, 5, 7, 0.78);
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--hairline);
+  background: linear-gradient(
+    180deg,
+    rgba(5, 5, 7, 0.92) 0%,
+    rgba(5, 5, 7, 0.56) 68%,
+    rgba(5, 5, 7, 0) 100%
+  );
 }
 
 .pf-header-inner {
@@ -425,14 +428,31 @@ button {
   gap: 16px;
 }
 
-.pf-brand {
+.pf-brand-monogram {
   justify-self: start;
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
+}
+
+.pf-brand-mark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.16em;
   color: var(--ink-peak);
+}
+
+.pf-brand-sep {
+  color: var(--ink-muted);
+}
+
+.pf-brand-year {
+  color: var(--ink-secondary);
 }
 
 .pf-nav-center {
@@ -445,18 +465,27 @@ button {
   padding: 0;
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 34px;
 }
 
 .pf-nav-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
   padding: 4px 0;
   position: relative;
+  transition: color 0.18s ease;
+}
+
+.pf-nav-num {
+  font-size: 8.5px;
+  color: rgba(255, 255, 255, 0.3);
   transition: color 0.18s ease;
 }
 
@@ -465,13 +494,20 @@ button {
   color: var(--ink-peak);
 }
 
+.pf-nav-link:hover .pf-nav-num,
+.pf-nav-link[data-active="true"] .pf-nav-num {
+  color: var(--ink-secondary);
+}
+
 .pf-nav-link[data-active="true"]::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -4px;
-  height: 1px;
+  left: 50%;
+  bottom: -6px;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  transform: translateX(-50%);
   background: var(--ink-peak);
 }
 
@@ -479,7 +515,7 @@ button {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 22px;
 }
 
 @media (max-width: 900px) {

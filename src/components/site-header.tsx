@@ -21,10 +21,10 @@ type ConceptMode = "singularity" | "neural" | "monolith";
 type ShaderMode = 0 | 1 | 2;
 
 const NAV_ITEMS = [
-  { href: "/", label: "HOME" },
-  { href: "/projects", label: "ARCHIVE" },
-  { href: "/writing", label: "WRITING" },
-  { href: "/about", label: "ABOUT" },
+  { href: "/", num: "01", label: "INDEX" },
+  { href: "/projects", num: "02", label: "ARCHIVE" },
+  { href: "/writing", num: "03", label: "WRITING" },
+  { href: "/about", num: "04", label: "ABOUT" },
 ];
 
 const CONCEPTS: Array<[ConceptMode, string]> = [
@@ -110,11 +110,13 @@ export function SiteHeader({
       <div className="pf-header-inner">
         <Link
           href="/"
-          className="pf-brand"
+          className="pf-brand-monogram"
           data-cursor="HOME"
           onClick={() => playClick()}
         >
-          <span>SHRIDHAR H RAIKAR</span>
+          <span className="pf-brand-mark">APEX</span>
+          <span className="pf-brand-sep">/</span>
+          <span className="pf-brand-year">26</span>
         </Link>
 
         <nav aria-label="Primary" data-nav="primary" className="pf-nav-center">
@@ -134,7 +136,8 @@ export function SiteHeader({
                     onMouseEnter={() => playHoverTick()}
                     onClick={() => playClick()}
                   >
-                    {item.label}
+                    <span className="pf-nav-num">{item.num}</span>
+                    <span>{item.label}</span>
                   </Link>
                 </li>
               );
@@ -198,6 +201,26 @@ export function SiteHeader({
                   type="button"
                   role="menuitem"
                   className="pf-dd-item"
+                  onClick={toggleSound}
+                >
+                  <span>Sound FX</span>
+                  <span>{sfxOn ? "ON" : "OFF"}</span>
+                </button>
+                <a
+                  href="/api/v1/status"
+                  role="menuitem"
+                  className="pf-dd-item"
+                  onClick={() => playClick()}
+                >
+                  <span>Deployments</span>
+                  <span data-state={overallHealth}>
+                    ● {healthyCount}/{totalMonitored}
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pf-dd-item"
                   onClick={replayIntro}
                 >
                   <span>Replay APEX Intro</span>
@@ -206,28 +229,6 @@ export function SiteHeader({
               </div>
             ) : null}
           </div>
-
-          <a
-            href="/api/v1/status"
-            className="pf-hud-btn"
-            title="Live site status"
-            onClick={() => playClick()}
-          >
-            <span className="pf-status-glyph" data-state={overallHealth} />
-            <span>
-              {healthyCount}/{totalMonitored}
-            </span>
-          </a>
-
-          <button
-            type="button"
-            className="pf-hud-btn"
-            data-active={String(sfxOn)}
-            onClick={toggleSound}
-            title="Toggle sound effects"
-          >
-            SFX:{sfxOn ? "ON" : "OFF"}
-          </button>
 
           <button
             type="button"
@@ -244,7 +245,8 @@ export function SiteHeader({
             data-cursor="CONTACT"
             onClick={() => playClick()}
           >
-            CONTACT ↗
+            <span className="pf-status-glyph" aria-hidden="true" />
+            <span>CONTACT ↗</span>
           </Link>
         </div>
       </div>

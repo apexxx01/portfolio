@@ -350,8 +350,8 @@ function buildNeuralRig(sculptMat: THREE.ShaderMaterial) {
     });
   }
 
-  group.scale.setScalar(1.52);
-  group.position.set(0, -0.55, 0);
+  group.scale.setScalar(1.42);
+  group.position.set(0, -0.05, 0);
   return group;
 }
 
@@ -462,8 +462,8 @@ function buildSingularityRig() {
     group.add(m);
   });
 
-  group.scale.setScalar(1.42);
-  group.position.set(0, -0.7, 0);
+  group.scale.setScalar(1.36);
+  group.position.set(0, -0.14, 0);
   return { group, diskMat };
 }
 
@@ -519,8 +519,8 @@ function buildMonolithRig(sculptMat: THREE.ShaderMaterial) {
     group.add(s);
   }
 
-  group.scale.setScalar(1.38);
-  group.position.set(0, -0.7, 0);
+  group.scale.setScalar(1.32);
+  group.position.set(0, -0.14, 0);
   return { group, knot, wire, gyro };
 }
 
@@ -639,10 +639,13 @@ const POST_FRAG = /* glsl */ `
     vec2 localUv = fract(fragCoord / cell);
 
     float cLuma = luma(texture2D(tDiffuse, cellCenterUv).rgb);
-    float mouseDist = distance(cellCenterUv, uMouse);
-    float cursorLift = exp(-mouseDist * 8.5) * 0.14;
+    vec2 cd = (cellCenterUv - uMouse) * vec2(uResolution.x / max(1.0, uResolution.y), 1.0);
+    float starH = exp(-abs(cd.y) * 260.0) * exp(-abs(cd.x) * 34.0);
+    float starV = exp(-abs(cd.x) * 260.0) * exp(-abs(cd.y) * 34.0);
+    float starCore = exp(-length(cd) * 78.0);
+    float cursorStar = (max(starH, starV) * 0.62 + starCore * 0.48);
 
-    float intensity = clamp(pow(cLuma, 0.85) * 1.32 + cursorLift + ring * 0.45, 0.0, 1.0);
+    float intensity = clamp(pow(cLuma, 0.85) * 1.32 + cursorStar + ring * 0.45, 0.0, 1.0);
     float glyphIdx = floor(intensity * (uGlyphCount - 0.001));
     vec2 atlasUv = vec2((glyphIdx + localUv.x) / uGlyphCount, localUv.y);
     float glyphMask = texture2D(tAscii, atlasUv).r;
@@ -933,11 +936,11 @@ export function CortexWebGL({
       const camXTarget =
         (pointerNormRef.current.x - 0.5) * 1.6 +
         Math.sin(progress * Math.PI * 2) * 0.7;
-      const camZTarget = 10.2 - Math.sin(progress * Math.PI) * 0.85;
+      const camZTarget = 10.0 - Math.sin(progress * Math.PI) * 0.75;
       camera.position.x += (camXTarget - camera.position.x) * 0.075;
-      camera.position.y += (camYTarget + 0.55 - camera.position.y) * 0.075;
+      camera.position.y += (camYTarget + 0.14 - camera.position.y) * 0.075;
       camera.position.z += (camZTarget - camera.position.z) * 0.075;
-      camera.lookAt(0, lookY + 0.65, 0);
+      camera.lookAt(0, lookY + 0.14, 0);
 
       if (!draggingRef.current) {
         raycaster.setFromCamera(pointerNdcRef.current, camera);
@@ -989,7 +992,7 @@ export function CortexWebGL({
           const radius = 4.65;
           x = Math.sin(angle) * radius;
           z = Math.cos(angle) * radius + focusAmt * 0.5;
-          y = lookY - 0.55 - rel * 1.02 + bob;
+          y = lookY - 0.12 - rel * 1.02 + bob;
           rx = -spiralVel * 0.05;
           ry = angle * 0.78;
           rz = rel * -0.025;
@@ -998,7 +1001,7 @@ export function CortexWebGL({
           const radius = 4.85;
           x = Math.sin(angle) * radius;
           z = Math.cos(angle) * radius + focusAmt * 0.65;
-          y = -0.65 + Math.sin(angle) * -1.32 + bob;
+          y = -0.12 + Math.sin(angle) * -1.12 + bob;
           rx = 0.12 - spiralVel * 0.05;
           ry = angle * 0.72;
           rz = -0.14 + spiralVel * 0.03;
@@ -1007,7 +1010,7 @@ export function CortexWebGL({
           const radius = 4.95;
           x = Math.sin(angle) * radius;
           z = Math.cos(angle) * radius + focusAmt * 0.7;
-          y = -0.65 + Math.cos(angle * 1.5) * -0.36 + bob;
+          y = -0.12 + Math.cos(angle * 1.5) * -0.32 + bob;
           rx = -spiralVel * 0.04;
           ry = angle * 0.65;
           rz = spiralVel * 0.025;
@@ -1146,7 +1149,7 @@ export function CortexWebGL({
             <AsciiMasthead
               text="SHRIDHAR H RAIKAR"
               dissolve={heroDissolve}
-              height={196}
+              height={158}
               tracking={0.055}
             />
           </h1>
