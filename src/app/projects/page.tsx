@@ -1,6 +1,6 @@
 import { draftMode } from "next/headers";
+import { InfiniteSpatialGallery } from "@/components/infinite-spatial-gallery";
 import { JsonLd } from "@/components/json-ld";
-import { ProjectsExplorer } from "@/components/projects-explorer";
 import { listProjects } from "@/lib/data/projects";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -9,8 +9,8 @@ export const revalidate = 60;
 
 export const metadata = buildPageMetadata({
   path: "/projects",
-  title: "Projects — Shridhar Raikar (Apex)",
-  description: "Projects built by Shridhar Raikar (Apex).",
+  title: "Infinite Archive — Shridhar Raikar (Apex)",
+  description: "Full-page omnidirectional infinite project archive of Shridhar Raikar (Apex).",
   ogBadge: "projects",
 });
 
@@ -26,22 +26,7 @@ export default async function ProjectsPage() {
           { name: "Projects", path: "/projects" },
         ])}
       />
-
-      <div className="pf-main" style={{ paddingBottom: 16 }}>
-        <header>
-          <p className="pf-eyebrow">
-            {"//"} INFINITE ARCHIVE · {items.length} NODES · SEARCH · LAUNCH
-          </p>
-          <h1 className="pf-hero-title">Projects</h1>
-          {includeDrafts ? (
-            <p data-draft-mode="true" className="pf-chip">
-              Draft preview enabled
-            </p>
-          ) : null}
-        </header>
-      </div>
-
-      <ProjectsExplorer projects={items} />
+      <InfiniteSpatialGallery projects={items} fullPage />
     </main>
   );
 }

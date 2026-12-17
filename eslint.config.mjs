@@ -13,6 +13,7 @@ const eslintConfig = [
   {
     ignores: [
       ".next/**",
+      ".next-verify/**",
       "node_modules/**",
       "drizzle/**",
       "coverage/**",
