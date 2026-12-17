@@ -115,8 +115,6 @@ export function SiteHeader({
           onClick={() => playClick()}
         >
           <span className="pf-brand-mark">APEX</span>
-          <span className="pf-brand-sep">/</span>
-          <span className="pf-brand-year">26</span>
         </Link>
 
         <nav aria-label="Primary" data-nav="primary" className="pf-nav-center">
