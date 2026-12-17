@@ -670,45 +670,52 @@ button {
   display: block;
 }
 
-/* Subtle Editorial Identity Whisper (never competes with 3D project titles) */
+/* Pure Bold Maximalist Edge-to-Edge Masthead (Left Border to Right Border) */
 .pf-hero-float {
   position: absolute;
-  top: 78px;
-  left: clamp(20px, 4vw, 52px);
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 15;
   pointer-events: none;
-  max-width: 260px;
   will-change: transform, opacity;
-}
-
-.pf-hero-eyebrow {
-  margin: 0 0 4px;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  color: var(--ink-muted);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
 }
 
 .pf-hero-display-name {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(15px, 1.35vw, 19px);
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  color: rgba(255, 255, 255, 0.84);
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
+  padding: 0;
+  width: 100%;
+  line-height: 1;
 }
 
-.pf-hero-subtitle {
-  margin: 4px 0 0;
+.pf-hero-masthead-svg {
+  display: block;
+  width: 100%;
+  height: clamp(64px, 9.2vw, 152px);
+  overflow: visible;
+}
+
+.pf-hero-masthead-text {
+  fill: #ffffff;
+  font-family: "Syne", "Impact", "Arial Black", sans-serif;
+  font-weight: 800;
+  font-size: 112px;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.pf-hero-meta-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px 0;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
 }
 

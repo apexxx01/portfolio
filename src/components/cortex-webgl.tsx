@@ -1135,7 +1135,7 @@ export function CortexWebGL({
       >
         <canvas ref={canvasRef} className="pf-cortex-canvas" />
 
-        {/* TOP-LEFT: CLEAN COMPACT IDENTITY */}
+        {/* TOP: PURE BOLD MAXIMALIST EDGE-TO-EDGE MASTHEAD (LEFT BORDER TO RIGHT BORDER) */}
         <div
           className="pf-hero-float"
           style={{
@@ -1143,11 +1143,28 @@ export function CortexWebGL({
             transform: `translate3d(0, -${heroShift}px, 0)`,
           }}
         >
-          <p className="pf-hero-eyebrow">{profileLocation.toUpperCase()} · IN</p>
-          <h1 className="pf-hero-display-name" data-field="name">
-            Shridhar H Raikar
+          <h1 className="pf-hero-display-name" data-field="name" aria-label="SHRIDHAR H RAIKAR">
+            <svg
+              viewBox="0 0 1400 108"
+              preserveAspectRatio="none"
+              className="pf-hero-masthead-svg"
+              aria-hidden="true"
+            >
+              <text
+                x="0"
+                y="96"
+                textLength="1400"
+                lengthAdjust="spacingAndGlyphs"
+                className="pf-hero-masthead-text"
+              >
+                SHRIDHAR H RAIKAR
+              </text>
+            </svg>
           </h1>
-          <p className="pf-hero-subtitle">Software &amp; AI Engineer</p>
+          <div className="pf-hero-meta-strip">
+            <span>{profileLocation.toUpperCase()} · IN</span>
+            <span>SOFTWARE &amp; AI ENGINEER</span>
+          </div>
         </div>
 
         {/* RIGHT EDGE SCROLL PROGRESS LINE */}
