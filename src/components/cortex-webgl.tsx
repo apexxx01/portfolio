@@ -669,6 +669,7 @@ export function CortexWebGL({
   const [conceptMode, setConceptMode] = useState<ConceptMode>("singularity");
   const [shaderMode, setShaderMode] = useState<ShaderMode>(0);
   const [scrollPct, setScrollPct] = useState<number>(0);
+  const [activeIdx, setActiveIdx] = useState<number>(0);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
   const conceptRef = useRef<ConceptMode>(conceptMode);
@@ -891,6 +892,7 @@ export function CortexWebGL({
       const snappedIdx = rawIdx < 0 ? rawIdx + count : rawIdx;
       if (snappedIdx !== lastSnappedRef.current) {
         lastSnappedRef.current = snappedIdx;
+        setActiveIdx(snappedIdx);
         playSpiralSnap();
       }
 
@@ -1168,9 +1170,19 @@ export function CortexWebGL({
 
         {/* All project metadata, title, description & actions now live directly on the 3D cards */}
 
-        {/* BOTTOM-RIGHT: MINIMAL SCROLL HINT (SCENE CONTROLS ARE IN NAVBAR DROPDOWN) */}
+        {/* BOTTOM-RIGHT: KINETIC ORBITAL DEPTH & INDEX DIAL */}
         <div className="pf-float-br">
-          <span className="pf-scroll-hint">SCROLL TO EXPLORE · CLICK ANY CARD</span>
+          <div className="pf-orbit-dial" aria-hidden="true">
+            <span className="pf-orbit-state" data-hot={String(Boolean(hoveredSlug))}>
+              {hoveredSlug ? "OPEN ↗" : `${String(scrollPct).padStart(2, "0")}%`}
+            </span>
+            <span className="pf-orbit-index">
+              {String(activeIdx + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+            </span>
+            <span className="pf-orbit-track">
+              <span className="pf-orbit-pulse" />
+            </span>
+          </div>
         </div>
       </div>
     </section>
