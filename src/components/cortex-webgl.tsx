@@ -349,8 +349,8 @@ function buildNeuralRig(sculptMat: THREE.ShaderMaterial) {
     });
   }
 
-  group.scale.setScalar(1.18);
-  group.position.set(0, 0.2, 0);
+  group.scale.setScalar(1.52);
+  group.position.set(0, 0.1, 0);
   return group;
 }
 
@@ -461,6 +461,7 @@ function buildSingularityRig() {
     group.add(m);
   });
 
+  group.scale.setScalar(1.42);
   return { group, diskMat };
 }
 
@@ -516,6 +517,7 @@ function buildMonolithRig(sculptMat: THREE.ShaderMaterial) {
     group.add(s);
   }
 
+  group.scale.setScalar(1.38);
   return { group, knot, wire, gyro };
 }
 
@@ -1145,14 +1147,14 @@ export function CortexWebGL({
         >
           <h1 className="pf-hero-display-name" data-field="name" aria-label="SHRIDHAR H RAIKAR">
             <svg
-              viewBox="0 0 1400 108"
+              viewBox="0 0 1400 220"
               preserveAspectRatio="none"
               className="pf-hero-masthead-svg"
               aria-hidden="true"
             >
               <text
                 x="0"
-                y="96"
+                y="208"
                 textLength="1400"
                 lengthAdjust="spacingAndGlyphs"
                 className="pf-hero-masthead-text"

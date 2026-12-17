@@ -234,59 +234,80 @@ export function InfiniteSpatialGallery({
       data-section="featured-projects"
       className={`pf-spatial-root ${fullPage ? "pf-spatial-fullpage" : "pf-spatial-portal"}`}
     >
-      {/* BORDERLESS TOP BAR */}
-      <div className="pf-spatial-hud-top">
-        <div>
-          <p className="pf-spatial-eyebrow">
-            INFINITE ARCHIVE · {filtered.length} WORKS · DRAG ANY DIRECTION
-          </p>
-          <div className="pf-spatial-filters">
-            {(["all", "live", "no-demo", "wip"] as const).map((status) => (
+      {/* FULL-BLEED APEX-STYLE ARCHIVE MASTHEAD + BORDERLESS CONTROLS */}
+      <div className="pf-spatial-hud-top pf-spatial-hud-masthead">
+        <h2 className="pf-hero-display-name" aria-label="ARCHIVE">
+          <svg
+            viewBox="0 0 1400 220"
+            preserveAspectRatio="none"
+            className="pf-archive-masthead-svg"
+            aria-hidden="true"
+          >
+            <text
+              x="0"
+              y="208"
+              textLength="1400"
+              lengthAdjust="spacingAndGlyphs"
+              className="pf-hero-masthead-text"
+            >
+              ARCHIVE
+            </text>
+          </svg>
+        </h2>
+
+        <div className="pf-spatial-hud-bar">
+          <div>
+            <p className="pf-spatial-eyebrow">
+              {filtered.length} WORKS · DRAG ANY DIRECTION
+            </p>
+            <div className="pf-spatial-filters">
+              {(["all", "live", "no-demo", "wip"] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  className="pf-tab-btn"
+                  data-active={String(statusFilter === status)}
+                  onClick={() => {
+                    playClick();
+                    setStatusFilter(status);
+                  }}
+                >
+                  {status.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="pf-spatial-hud-right">
+            <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
               <button
-                key={status}
                 type="button"
                 className="pf-tab-btn"
-                data-active={String(statusFilter === status)}
+                data-active={String(autoDrift)}
                 onClick={() => {
                   playClick();
-                  setStatusFilter(status);
+                  setAutoDrift((v) => !v);
                 }}
               >
-                {status.toUpperCase()}
+                DRIFT:{autoDrift ? "ON" : "OFF"}
               </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="pf-spatial-hud-right">
-          <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-            <button
-              type="button"
-              className="pf-tab-btn"
-              data-active={String(autoDrift)}
-              onClick={() => {
-                playClick();
-                setAutoDrift((v) => !v);
-              }}
-            >
-              DRIFT:{autoDrift ? "ON" : "OFF"}
-            </button>
-            <button
-              type="button"
-              className="pf-tab-btn"
-              onClick={resetOrigin}
-            >
-              RESET
-            </button>
-            {!fullPage ? (
-              <Link
-                href="/projects"
-                className="pf-btn-sharp"
-                onClick={() => playClick()}
+              <button
+                type="button"
+                className="pf-tab-btn"
+                onClick={resetOrigin}
               >
-                FULL ARCHIVE ↗
-              </Link>
-            ) : null}
+                RESET
+              </button>
+              {!fullPage ? (
+                <Link
+                  href="/projects"
+                  className="pf-btn-sharp"
+                  onClick={() => playClick()}
+                >
+                  FULL ARCHIVE ↗
+                </Link>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>

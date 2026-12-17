@@ -88,15 +88,33 @@ export function ContactShowcase({
       data-section="profile"
       className="pf-contact-showcase"
     >
-      <div className="pf-main" style={{ paddingTop: 112, paddingBottom: 112 }}>
-        {/* MONUMENTAL EDITORIAL HEADER — ZERO BOXES */}
+      {/* FULL-BLEED APEX-STYLE BOLD MAXIMALIST MASTHEAD */}
+      <div className="pf-section-masthead-wrap">
+        <h2 className="pf-hero-display-name" aria-label="LET'S TALK.">
+          <svg
+            viewBox="0 0 1400 220"
+            preserveAspectRatio="none"
+            className="pf-section-masthead-svg"
+            aria-hidden="true"
+          >
+            <text
+              x="0"
+              y="208"
+              textLength="1400"
+              lengthAdjust="spacingAndGlyphs"
+              className="pf-hero-masthead-text"
+            >
+              LET&apos;S TALK.
+            </text>
+          </svg>
+        </h2>
+      </div>
+
+      <div className="pf-main" style={{ paddingTop: 40, paddingBottom: 112 }}>
+        {/* EDITORIAL INTRO + ACTIONS — ZERO BOXES */}
         <div className="pf-contact-hero">
           <div>
             <p className="pf-contact-eyebrow">BANGALORE, INDIA · DIRECT LINE</p>
-            <h2 className="pf-contact-headline">
-              <span>LET&rsquo;S </span>
-              <span className="pf-text-dim">TALK.</span>
-            </h2>
             <p className="pf-contact-lead" data-field="bio">
               Building AI security systems, deterministic infrastructure, and
               fast software. Reach out directly for collaborations, engineering
