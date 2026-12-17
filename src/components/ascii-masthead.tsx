@@ -333,22 +333,22 @@ export function AsciiMasthead({
         const p = particles[i];
         if (!p) continue;
 
+        const startAt = p.threshold * 0.48;
         const dropProgress =
-          d <= 0.01 ? 0 : Math.max(0, (d - p.threshold * 0.62) / 0.38);
-        const isLost = p.threshold < d * 0.8;
+          d <= 0.005 ? 0 : Math.max(0, (d - startAt) / Math.max(0.01, 1 - startAt));
 
         let px = p.x;
         let py = p.y;
-        let alpha = 0.96 - d * 0.82;
+        let alpha = 0.96;
 
-        if (isLost) {
-          const scatter = Math.min(1.6, dropProgress);
+        if (dropProgress > 0) {
+          const scatter = Math.pow(dropProgress, 1.18) * 1.95;
           px += p.vx * scatter;
           py += p.vy * scatter;
-          alpha = Math.max(0, (1 - scatter * 1.15) * 0.72);
+          alpha = Math.max(0, (1 - dropProgress * 1.12) * 0.92);
         } else if (!reduced) {
-          px += Math.sin(t * 1.7 + p.phase) * (0.4 + d * 2.4);
-          py += Math.cos(t * 1.4 + p.phase) * (0.4 + d * 2.4);
+          px += Math.sin(t * 1.7 + p.phase) * (0.4 + d * 1.8);
+          py += Math.cos(t * 1.4 + p.phase) * (0.4 + d * 1.8);
         }
 
         const dx = px - pointer.x;

@@ -935,14 +935,19 @@ export function CortexWebGL({
         lookY = 0;
       }
 
+      // Smoothly lift 3D core & cards up into dead-center as the top title dissociates
+      const titleGone = Math.min(1, progress / 0.18);
+      const titleEase = titleGone * titleGone * (3 - 2 * titleGone);
+      const centerOffsetY = 0.36 * (1 - titleEase) - 0.24 * titleEase;
+
       const camXTarget =
         (pointerNormRef.current.x - 0.5) * 1.6 +
         Math.sin(progress * Math.PI * 2) * 0.7;
       const camZTarget = 10.0 - Math.sin(progress * Math.PI) * 0.75;
       camera.position.x += (camXTarget - camera.position.x) * 0.075;
-      camera.position.y += (camYTarget + 0.14 - camera.position.y) * 0.075;
+      camera.position.y += (camYTarget + centerOffsetY - camera.position.y) * 0.075;
       camera.position.z += (camZTarget - camera.position.z) * 0.075;
-      camera.lookAt(0, lookY + 0.14, 0);
+      camera.lookAt(0, lookY + centerOffsetY, 0);
 
       if (!draggingRef.current) {
         raycaster.setFromCamera(pointerNdcRef.current, camera);
@@ -1124,8 +1129,8 @@ export function CortexWebGL({
     }
   };
 
-  const heroDissolve = Math.min(1, scrollPct / 22);
-  const metaOpacity = Math.max(0.08, 1 - scrollPct / 16);
+  const heroDissolve = Math.min(1, scrollPct / 16);
+  const metaOpacity = Math.max(0, 1 - scrollPct / 10);
 
   return (
     <section
