@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { AsciiMasthead } from "@/components/ascii-masthead";
 import type { PublicProject } from "@/lib/data/projects";
 import { drawProjectArtwork } from "@/lib/project-art";
 import {
@@ -350,7 +351,7 @@ function buildNeuralRig(sculptMat: THREE.ShaderMaterial) {
   }
 
   group.scale.setScalar(1.52);
-  group.position.set(0, 0.1, 0);
+  group.position.set(0, -0.55, 0);
   return group;
 }
 
@@ -462,6 +463,7 @@ function buildSingularityRig() {
   });
 
   group.scale.setScalar(1.42);
+  group.position.set(0, -0.7, 0);
   return { group, diskMat };
 }
 
@@ -518,6 +520,7 @@ function buildMonolithRig(sculptMat: THREE.ShaderMaterial) {
   }
 
   group.scale.setScalar(1.38);
+  group.position.set(0, -0.7, 0);
   return { group, knot, wire, gyro };
 }
 
@@ -930,11 +933,11 @@ export function CortexWebGL({
       const camXTarget =
         (pointerNormRef.current.x - 0.5) * 1.6 +
         Math.sin(progress * Math.PI * 2) * 0.7;
-      const camZTarget = 9.8 - Math.sin(progress * Math.PI) * 0.85;
+      const camZTarget = 10.2 - Math.sin(progress * Math.PI) * 0.85;
       camera.position.x += (camXTarget - camera.position.x) * 0.075;
-      camera.position.y += (camYTarget - camera.position.y) * 0.075;
+      camera.position.y += (camYTarget + 0.55 - camera.position.y) * 0.075;
       camera.position.z += (camZTarget - camera.position.z) * 0.075;
-      camera.lookAt(0, lookY, 0);
+      camera.lookAt(0, lookY + 0.65, 0);
 
       if (!draggingRef.current) {
         raycaster.setFromCamera(pointerNdcRef.current, camera);
@@ -986,7 +989,7 @@ export function CortexWebGL({
           const radius = 4.65;
           x = Math.sin(angle) * radius;
           z = Math.cos(angle) * radius + focusAmt * 0.5;
-          y = lookY - rel * 1.02 + bob;
+          y = lookY - 0.55 - rel * 1.02 + bob;
           rx = -spiralVel * 0.05;
           ry = angle * 0.78;
           rz = rel * -0.025;
@@ -995,7 +998,7 @@ export function CortexWebGL({
           const radius = 4.85;
           x = Math.sin(angle) * radius;
           z = Math.cos(angle) * radius + focusAmt * 0.65;
-          y = Math.sin(angle) * -1.36 + bob;
+          y = -0.65 + Math.sin(angle) * -1.32 + bob;
           rx = 0.12 - spiralVel * 0.05;
           ry = angle * 0.72;
           rz = -0.14 + spiralVel * 0.03;
@@ -1004,7 +1007,7 @@ export function CortexWebGL({
           const radius = 4.95;
           x = Math.sin(angle) * radius;
           z = Math.cos(angle) * radius + focusAmt * 0.7;
-          y = Math.cos(angle * 1.5) * -0.36 + bob;
+          y = -0.65 + Math.cos(angle * 1.5) * -0.36 + bob;
           rx = -spiralVel * 0.04;
           ry = angle * 0.65;
           rz = spiralVel * 0.025;
@@ -1116,8 +1119,8 @@ export function CortexWebGL({
     }
   };
 
-  const heroOpacity = Math.max(0.08, 1 - scrollPct / 28);
-  const heroShift = Math.min(48, scrollPct * 1.15);
+  const heroDissolve = Math.min(1, scrollPct / 22);
+  const metaOpacity = Math.max(0.08, 1 - scrollPct / 16);
 
   return (
     <section
@@ -1137,33 +1140,17 @@ export function CortexWebGL({
       >
         <canvas ref={canvasRef} className="pf-cortex-canvas" />
 
-        {/* TOP: PURE BOLD MAXIMALIST EDGE-TO-EDGE MASTHEAD (LEFT BORDER TO RIGHT BORDER) */}
-        <div
-          className="pf-hero-float"
-          style={{
-            opacity: heroOpacity,
-            transform: `translate3d(0, -${heroShift}px, 0)`,
-          }}
-        >
-          <h1 className="pf-hero-display-name" data-field="name" aria-label="SHRIDHAR H RAIKAR">
-            <svg
-              viewBox="0 0 1400 220"
-              preserveAspectRatio="none"
-              className="pf-hero-masthead-svg"
-              aria-hidden="true"
-            >
-              <text
-                x="0"
-                y="208"
-                textLength="1400"
-                lengthAdjust="spacingAndGlyphs"
-                className="pf-hero-masthead-text"
-              >
-                SHRIDHAR H RAIKAR
-              </text>
-            </svg>
+        {/* TOP: LIVE ASCII-PARTICLE MASTHEAD — DISSOLVES & DIMS ON SCROLL */}
+        <div className="pf-hero-float">
+          <h1 className="pf-hero-display-name" data-field="name">
+            <AsciiMasthead
+              text="SHRIDHAR H RAIKAR"
+              dissolve={heroDissolve}
+              height={128}
+              tracking={0.22}
+            />
           </h1>
-          <div className="pf-hero-meta-strip">
+          <div className="pf-hero-meta-strip" style={{ opacity: metaOpacity }}>
             <span>{profileLocation.toUpperCase()} · IN</span>
             <span>SOFTWARE &amp; AI ENGINEER</span>
           </div>

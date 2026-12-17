@@ -581,25 +581,25 @@ button {
   margin: 6px 0;
 }
 
-/* Sharp architectural CONTACT CTA (no generic rounded SaaS pill) */
+/* Borderless high-contrast CONTACT CTA (zero box, zero border) */
 .pf-nav-contact-cta {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  background: var(--ink-peak);
-  color: var(--bg-void);
+  gap: 5px;
+  padding: 4px 0;
+  color: var(--ink-peak);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition: opacity 0.18s ease, border-color 0.18s ease;
 }
 
 .pf-nav-contact-cta:hover {
-  opacity: 0.88;
-  transform: translateY(-1px);
+  opacity: 0.75;
+  border-color: var(--ink-peak);
 }
 
 .pf-status-glyph {
@@ -670,16 +670,39 @@ button {
   display: block;
 }
 
-/* Pure Bold Maximalist Edge-to-Edge Masthead (Left Border to Right Border) */
+/* Live ASCII-Particle Masthead (Unified across Hero, Archive, Let's Talk) */
+.pf-ascii-masthead {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.pf-ascii-masthead-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .pf-hero-float {
   position: absolute;
-  top: var(--header-h);
+  top: calc(var(--header-h) + 10px);
   left: 0;
   right: 0;
   width: 100%;
   z-index: 15;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 .pf-hero-display-name {
@@ -689,57 +712,42 @@ button {
   line-height: 1;
 }
 
-.pf-hero-masthead-svg {
-  display: block;
-  width: 100%;
-  height: clamp(112px, 16vw, 224px);
-  overflow: visible;
-}
-
 .pf-section-masthead-wrap {
   width: 100%;
-  padding-top: 28px;
+  padding-top: 64px;
   overflow: hidden;
 }
 
-.pf-section-masthead-svg {
-  display: block;
+.pf-archive-header-band {
+  position: relative;
+  z-index: 20;
   width: 100%;
-  height: clamp(104px, 15.5vw, 218px);
-  overflow: visible;
-}
-
-.pf-archive-masthead-svg {
-  display: block;
-  width: 100%;
-  height: clamp(84px, 12.5vw, 176px);
-  overflow: visible;
-}
-
-.pf-spatial-hud-masthead {
-  flex-direction: column;
-  align-items: stretch;
-  padding: 0;
-  gap: 0;
-  background: linear-gradient(180deg, rgba(5, 5, 7, 0.94) 0%, rgba(5, 5, 7, 0.72) 68%, rgba(5, 5, 7, 0) 100%);
+  background: var(--bg-void);
+  padding-top: 28px;
+  flex-shrink: 0;
 }
 
 .pf-spatial-hud-bar {
-  padding: 12px clamp(20px, 4vw, 52px) 22px;
+  padding: 6px clamp(20px, 4vw, 52px) 18px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 16px;
 }
 
-.pf-hero-masthead-text {
-  fill: #ffffff;
-  font-family: "Impact", "Arial Narrow", "Arial Black", sans-serif;
-  font-weight: 900;
-  font-size: 248px;
-  letter-spacing: -0.025em;
-  text-transform: uppercase;
+.pf-spatial-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--ink-muted);
+  margin-right: 10px;
+}
+
+.pf-spatial-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
 }
 
 .pf-hero-meta-strip {
@@ -892,7 +900,8 @@ button {
   background: var(--bg-void);
   overflow: hidden;
   user-select: none;
-  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
 }
 
 .pf-spatial-fullpage {
@@ -901,8 +910,7 @@ button {
 }
 
 .pf-spatial-portal {
-  height: 100vh;
-  border-bottom: 1px solid var(--hairline);
+  height: 112vh;
 }
 
 .pf-spatial-hud-top {
@@ -950,8 +958,9 @@ button {
 
 .pf-spatial-viewport {
   position: relative;
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   overflow: hidden;
   cursor: grab;
   touch-action: none;
@@ -1179,7 +1188,126 @@ button {
 .pf-contact-showcase {
   position: relative;
   background: var(--bg-void);
-  border-top: 1px solid var(--hairline);
+}
+
+.pf-contact-open {
+  padding-top: 32px;
+  padding-bottom: 120px;
+}
+
+.pf-contact-open-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 64px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .pf-contact-open-grid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+}
+
+.pf-contact-big-links {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.pf-contact-big-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.pf-contact-big-link:hover {
+  transform: translateX(6px);
+}
+
+.pf-contact-big-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--ink-muted);
+}
+
+.pf-contact-big-val {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(22px, 2.8vw, 36px);
+  letter-spacing: -0.02em;
+  color: var(--ink-peak);
+  word-break: break-word;
+}
+
+.pf-contact-action-row {
+  margin-top: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+}
+
+.pf-contact-text-cta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-peak);
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+  transition: opacity 0.18s ease, padding-right 0.18s ease;
+}
+
+.pf-contact-text-cta:hover {
+  opacity: 0.72;
+}
+
+.pf-contact-clean-list {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pf-contact-clean-item {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 15px;
+  color: var(--ink-secondary);
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.pf-contact-clean-item span:last-child {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-primary);
+}
+
+.pf-contact-clean-item:hover {
+  color: var(--ink-peak);
+  transform: translateX(4px);
+}
+
+.pf-stack-open {
+  margin-top: 84px;
+}
+
+.pf-stack-col-open {
+  padding-top: 0;
 }
 
 .pf-contact-hero {
