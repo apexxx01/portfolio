@@ -24,7 +24,7 @@ export default function ContactPage() {
       />
 
       <header style={{ marginBottom: 32 }}>
-        <p className="pf-eyebrow">{"//"} DIRECT CHANNEL · ZOD + TURNSTILE + RESEND</p>
+        <p className="pf-eyebrow">DIRECT MESSAGE · BANGALORE, IN</p>
         <h1 className="pf-hero-title" style={{ fontSize: "clamp(36px, 5vw, 68px)" }}>
           CONTACT
         </h1>

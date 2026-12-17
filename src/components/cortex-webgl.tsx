@@ -9,7 +9,6 @@ import { drawProjectArtwork } from "@/lib/project-art";
 import {
   playClick,
   playHoverTick,
-  playModeSwitch,
   playSpiralSnap,
 } from "@/lib/sound";
 
@@ -670,6 +669,27 @@ export function CortexWebGL({
     shaderModeRef.current = shaderMode;
   }, [shaderMode]);
 
+  useEffect(() => {
+    const onSetConcept = (e: Event) => {
+      const detail = (e as CustomEvent<ConceptMode>).detail;
+      if (detail === "singularity" || detail === "neural" || detail === "monolith") {
+        setConceptMode(detail);
+      }
+    };
+    const onSetShader = (e: Event) => {
+      const detail = (e as CustomEvent<ShaderMode>).detail;
+      if (detail === 0 || detail === 1 || detail === 2) {
+        setShaderMode(detail);
+      }
+    };
+    window.addEventListener("pf:set-concept", onSetConcept);
+    window.addEventListener("pf:set-shader", onSetShader);
+    return () => {
+      window.removeEventListener("pf:set-concept", onSetConcept);
+      window.removeEventListener("pf:set-shader", onSetShader);
+    };
+  }, []);
+
   const scrollProgressRef = useRef<number>(0);
   const smoothProgressRef = useRef<number>(0);
   const spiralPosRef = useRef<number>(0);
@@ -739,7 +759,7 @@ export function CortexWebGL({
     const cardsScene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 100);
-    camera.position.set(0, 1.2, 9.6);
+    camera.position.set(0, 1.2, 9.8);
 
     const sculptMat = createSculptMaterial();
     const neuralRig = buildNeuralRig(sculptMat);
@@ -754,7 +774,7 @@ export function CortexWebGL({
 
     const spiralGroup = new THREE.Group();
     cardsScene.add(spiralGroup);
-    const planeGeo = new THREE.PlaneGeometry(1.56, 0.98, 20, 12);
+    const planeGeo = new THREE.PlaneGeometry(2.24, 1.41, 20, 12);
 
     const spiralNodes = projects.map((project, idx) => {
       const { canvas: cardCanvas, tex: texture } = createGlassProjectCardTexture(
@@ -908,7 +928,7 @@ export function CortexWebGL({
       const camXTarget =
         (pointerNormRef.current.x - 0.5) * 1.6 +
         Math.sin(progress * Math.PI * 2) * 0.7;
-      const camZTarget = 9.4 - Math.sin(progress * Math.PI) * 0.9;
+      const camZTarget = 9.8 - Math.sin(progress * Math.PI) * 0.85;
       camera.position.x += (camXTarget - camera.position.x) * 0.075;
       camera.position.y += (camYTarget - camera.position.y) * 0.075;
       camera.position.z += (camZTarget - camera.position.z) * 0.075;
@@ -960,29 +980,29 @@ export function CortexWebGL({
         let rz = 0;
 
         if (mode === "neural") {
-          const angle = rel * 0.72;
-          const radius = 4.35;
+          const angle = rel * 0.74;
+          const radius = 4.95;
           x = Math.sin(angle) * radius;
-          z = Math.cos(angle) * radius + focusAmt * 0.6;
-          y = lookY - rel * 0.95 + bob;
+          z = Math.cos(angle) * radius + focusAmt * 0.55;
+          y = lookY - rel * 1.08 + bob;
           rx = -spiralVel * 0.05;
           ry = angle * 0.78;
           rz = rel * -0.025;
         } else if (mode === "singularity") {
-          const angle = rel * 0.62;
-          const radius = 4.65;
+          const angle = rel * 0.65;
+          const radius = 5.15;
           x = Math.sin(angle) * radius;
-          z = Math.cos(angle) * radius + focusAmt * 0.75;
-          y = Math.sin(angle) * -1.35 + bob;
+          z = Math.cos(angle) * radius + focusAmt * 0.7;
+          y = Math.sin(angle) * -1.42 + bob;
           rx = 0.12 - spiralVel * 0.05;
           ry = angle * 0.72;
           rz = -0.14 + spiralVel * 0.03;
         } else {
-          const angle = rel * 0.56;
-          const radius = 4.8;
+          const angle = rel * 0.58;
+          const radius = 5.25;
           x = Math.sin(angle) * radius;
-          z = Math.cos(angle) * radius + focusAmt * 0.85;
-          y = Math.cos(angle * 1.5) * -0.35 + bob;
+          z = Math.cos(angle) * radius + focusAmt * 0.75;
+          y = Math.cos(angle * 1.5) * -0.38 + bob;
           rx = -spiralVel * 0.04;
           ry = angle * 0.65;
           rz = spiralVel * 0.025;
@@ -992,8 +1012,8 @@ export function CortexWebGL({
         node.mesh.rotation.set(rx, ry, rz);
 
         const scale =
-          (isFocused ? 1.06 : Math.max(0.7, 1 - absRel * 0.075)) +
-          node.hoverLerp * 0.09;
+          (isFocused ? 1.12 : Math.max(0.72, 1 - absRel * 0.07)) +
+          node.hoverLerp * 0.1;
         node.mesh.scale.setScalar(scale);
 
         const depthFactor = Math.max(0.28, (Math.cos(rel * 0.62) + 1) * 0.5);
@@ -1115,7 +1135,7 @@ export function CortexWebGL({
       >
         <canvas ref={canvasRef} className="pf-cortex-canvas" />
 
-        {/* TOP-LEFT: SCULPTURAL SYNE IDENTITY (ZERO COLLEGE / SPATIAL CLUTTER) */}
+        {/* TOP-LEFT: CLEAN COMPACT IDENTITY */}
         <div
           className="pf-hero-float"
           style={{
@@ -1125,34 +1145,9 @@ export function CortexWebGL({
         >
           <p className="pf-hero-eyebrow">{profileLocation.toUpperCase()} · IN</p>
           <h1 className="pf-hero-display-name" data-field="name">
-            <span>SHRIDHAR</span>
-            <span className="pf-text-stroke">H RAIKAR</span>
+            Shridhar H Raikar
           </h1>
           <p className="pf-hero-subtitle">Software &amp; AI Engineer</p>
-        </div>
-
-        {/* TOP-RIGHT: BORDERLESS 3D CONCEPT RAIL */}
-        <div className="pf-concept-switcher" role="group" aria-label="3D Concept Mode">
-          {(
-            [
-              ["singularity", "01 SINGULARITY"],
-              ["neural", "02 NEURAL SPIRAL"],
-              ["monolith", "03 MONOLITH"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className="pf-tab-btn"
-              data-active={String(conceptMode === id)}
-              onClick={() => {
-                playModeSwitch();
-                setConceptMode(id);
-              }}
-            >
-              {label}
-            </button>
-          ))}
         </div>
 
         {/* RIGHT EDGE SCROLL PROGRESS LINE */}
@@ -1215,30 +1210,8 @@ export function CortexWebGL({
           </div>
         ) : null}
 
-        {/* BOTTOM-RIGHT: BORDERLESS RENDER STYLE RAIL */}
+        {/* BOTTOM-RIGHT: MINIMAL SCROLL HINT (SCENE CONTROLS ARE IN NAVBAR DROPDOWN) */}
         <div className="pf-float-br">
-          <div className="pf-shader-tabs" role="group" aria-label="Render style">
-            {(
-              [
-                [0, "ASCII"],
-                [1, "DITHER"],
-                [2, "3D"],
-              ] as const
-            ).map(([val, label]) => (
-              <button
-                key={val}
-                type="button"
-                className="pf-tab-btn"
-                data-active={String(shaderMode === val)}
-                onClick={() => {
-                  playModeSwitch();
-                  setShaderMode(val);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
           <span className="pf-scroll-hint">SCROLL TO EXPLORE · CLICK ANY CARD</span>
         </div>
       </div>

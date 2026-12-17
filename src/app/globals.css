@@ -199,9 +199,12 @@ button {
   padding: 0;
 }
 
+.pf-text-dim {
+  color: rgba(255, 255, 255, 0.42);
+}
+
 .pf-text-stroke {
-  color: transparent;
-  -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.42);
 }
 
 /* Precision Reticle Cursor */
@@ -265,22 +268,53 @@ button {
   color: var(--ink-peak);
 }
 
-/* Boot Intro Aperture Curtain */
-.pf-boot-curtain {
+/* Full-Screen 3D Motion ASCII APEX Particle Intro */
+.pf-boot-apex {
   position: fixed;
   inset: 0;
   z-index: 9000;
-  background: var(--bg-void);
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: 20px clamp(16px, 3vw, 36px);
-  transition: opacity 0.45s cubic-bezier(0.76, 0, 0.24, 1), transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+  background: #020203;
+  overflow: hidden;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pf-boot-curtain[data-leaving="true"] {
+.pf-boot-apex[data-leaving="true"] {
   opacity: 0;
-  transform: scale(1.02);
   pointer-events: none;
+}
+
+.pf-boot-apex-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pf-boot-apex-footer {
+  position: absolute;
+  left: clamp(20px, 4vw, 52px);
+  right: clamp(20px, 4vw, 52px);
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+  pointer-events: none;
+}
+
+.pf-boot-apex-footer button {
+  pointer-events: auto;
+  color: rgba(255, 255, 255, 0.72);
+  transition: color 0.15s ease;
+}
+
+.pf-boot-apex-footer button:hover {
+  color: #ffffff;
 }
 
 .pf-boot-top,
@@ -478,6 +512,75 @@ button {
   color: var(--ink-peak);
 }
 
+/* Architectural Navbar Scene Dropdown */
+.pf-scene-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pf-scene-dropdown {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 224px;
+  padding: 14px 16px;
+  background: rgba(8, 8, 11, 0.96);
+  backdrop-filter: blur(22px);
+  border-top: 2px solid var(--ink-peak);
+  border-left: 1px solid var(--hairline);
+  border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 400;
+}
+
+.pf-dd-label {
+  margin: 4px 0 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.pf-dd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  text-align: left;
+  transition: color 0.15s ease, background 0.15s ease, padding-left 0.15s ease;
+}
+
+.pf-dd-item:hover {
+  color: var(--ink-peak);
+  background: rgba(255, 255, 255, 0.06);
+  padding-left: 10px;
+}
+
+.pf-dd-item[data-active="true"] {
+  color: var(--ink-peak);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pf-dd-divider {
+  height: 1px;
+  background: var(--hairline);
+  margin: 6px 0;
+}
+
 /* Sharp architectural CONTACT CTA (no generic rounded SaaS pill) */
 .pf-nav-contact-cta {
   display: inline-flex;
@@ -567,46 +670,44 @@ button {
   display: block;
 }
 
-/* Monumental Sculptural Syne Hero Lockup */
+/* Clean Compact Editorial Identity Lockup */
 .pf-hero-float {
   position: absolute;
-  top: 86px;
+  top: 84px;
   left: clamp(20px, 4vw, 52px);
   z-index: 15;
   pointer-events: none;
-  max-width: 580px;
+  max-width: 340px;
   will-change: transform, opacity;
 }
 
 .pf-hero-eyebrow {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.24em;
-  color: var(--ink-secondary);
+  letter-spacing: 0.22em;
+  color: var(--ink-muted);
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
 }
 
 .pf-hero-display-name {
   margin: 0;
-  display: flex;
-  flex-direction: column;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(38px, 5vw, 72px);
-  letter-spacing: -0.04em;
-  line-height: 0.92;
+  font-weight: 700;
+  font-size: clamp(22px, 2.3vw, 32px);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
   color: var(--ink-peak);
-  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
 }
 
 .pf-hero-subtitle {
-  margin: 14px 0 0;
+  margin: 6px 0 0;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--ink-secondary);
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
 }

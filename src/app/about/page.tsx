@@ -30,7 +30,7 @@ export default async function AboutPage() {
       />
 
       <header style={{ marginBottom: 32 }}>
-        <p className="pf-eyebrow">{"//"} OPERATOR DOSSIER</p>
+        <p className="pf-eyebrow">BANGALORE · PROFILE</p>
         <h1 className="pf-hero-title" style={{ fontSize: "clamp(36px, 5vw, 68px)" }}>
           ABOUT
         </h1>
@@ -72,7 +72,7 @@ export default async function AboutPage() {
         <aside style={{ display: "grid", gap: 20 }}>
           <section data-section="social-links" className="pf-panel pf-social-links">
             <h2 className="pf-section-heading" style={{ fontSize: 20, marginBottom: 14 }}>
-              EXTERNAL PORTALS
+              LINKS
             </h2>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10 }}>
               {Object.entries(profile.socialLinks).map(([key, url]) =>
@@ -96,7 +96,7 @@ export default async function AboutPage() {
 
           <section data-section="vanity-redirects" className="pf-panel pf-vanity-redirects">
             <h2 className="pf-section-heading" style={{ fontSize: 20, marginBottom: 14 }}>
-              VANITY REDIRECTS
+              SHORTCUTS
             </h2>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10, fontFamily: "var(--font-mono)", fontSize: 12 }}>
               {redirects

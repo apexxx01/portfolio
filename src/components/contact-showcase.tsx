@@ -95,7 +95,7 @@ export function ContactShowcase({
             <p className="pf-contact-eyebrow">BANGALORE, INDIA · DIRECT LINE</p>
             <h2 className="pf-contact-headline">
               <span>LET&rsquo;S </span>
-              <span className="pf-text-stroke">TALK.</span>
+              <span className="pf-text-dim">TALK.</span>
             </h2>
             <p className="pf-contact-lead" data-field="bio">
               Building AI security systems, deterministic infrastructure, and

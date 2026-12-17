@@ -26,7 +26,7 @@ export default async function WritingPage() {
       />
 
       <header style={{ marginBottom: 32 }}>
-        <p className="pf-eyebrow">{"//"} SYNCED FROM DEV.TO · @apexdoesstuff</p>
+        <p className="pf-eyebrow">ARTICLES &amp; NOTES · @apexdoesstuff</p>
         <h1 className="pf-hero-title" style={{ fontSize: "clamp(36px, 5vw, 68px)" }}>
           WRITING
         </h1>
