@@ -62,84 +62,111 @@ function createProjectPlateTexture(
   index: number,
   total: number,
 ): THREE.CanvasTexture {
-  const w = 512;
-  const h = 320;
+  const w = 1024;
+  const h = 624;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // High-contrast monochrome drafting plate
-    ctx.fillStyle = "#0c0c0c";
+    // Pure carbon drafting plate background
+    ctx.fillStyle = "#090909";
     ctx.fillRect(0, 0, w, h);
 
-    // Outer & inner technical hairlines
-    ctx.strokeStyle = "#e8e8e4";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(8, 8, w - 16, h - 16);
+    // Subtle architectural grid inside plate
+    ctx.strokeStyle = "rgba(234, 234, 230, 0.06)";
+    ctx.lineWidth = 1;
+    for (let gx = 64; gx < w; gx += 64) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, h);
+      ctx.stroke();
+    }
+    for (let gy = 64; gy < h; gy += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+      ctx.stroke();
+    }
 
-    ctx.strokeStyle = "#4c4c48";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(18, 18, w - 36, h - 36);
+    // Outer crisp white frame + inner hairline
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(14, 14, w - 28, h - 28);
 
-    // Header bar
+    ctx.strokeStyle = "#4a4a46";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(30, 30, w - 60, h - 60);
+
+    // Inverted high-contrast header band
     ctx.fillStyle = "#eaeae6";
-    ctx.fillRect(18, 18, w - 36, 40);
+    ctx.fillRect(30, 30, w - 60, 76);
 
     ctx.fillStyle = "#050505";
-    ctx.font = '700 18px "IBM Plex Mono", monospace';
+    ctx.font = '700 32px "IBM Plex Mono", monospace';
     ctx.fillText(
-      `NODE ${String(index + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`,
-      30,
-      44,
+      `NODE ${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
+      54,
+      80,
     );
 
     const statusLabel = `[${project.effectiveStatus.toUpperCase()}]`;
     const statusWidth = ctx.measureText(statusLabel).width;
-    ctx.fillText(statusLabel, w - 30 - statusWidth, 44);
+    ctx.fillText(statusLabel, w - 54 - statusWidth, 80);
 
-    // Oversized monochrome title
+    // Oversized sculptural Syne display title
     ctx.fillStyle = "#ffffff";
-    ctx.font = '700 40px "Space Grotesk", sans-serif';
     const titleUpper = project.title.toUpperCase();
-    ctx.fillText(titleUpper.slice(0, 18), 32, 128);
+    const titleFontSize = titleUpper.length > 13 ? 58 : 74;
+    ctx.font = `800 ${titleFontSize}px "Syne", sans-serif`;
+    ctx.fillText(titleUpper, 54, 224, w - 108);
 
-    // Hackathon or slug stamp
-    ctx.fillStyle = "#b8b8b0";
-    ctx.font = '500 16px "IBM Plex Mono", monospace';
+    // Hackathon or slug metadata line
+    ctx.fillStyle = "#c8c8c0";
+    ctx.font = '600 28px "IBM Plex Mono", monospace';
     const sub = project.hackathon
       ? `EVENT // ${project.hackathon.toUpperCase()}`
-      : `SLUG // /PROJECTS/${project.slug.toUpperCase()}`;
-    ctx.fillText(sub.slice(0, 38), 32, 166);
+      : `ROUTE // /PROJECTS/${project.slug.toUpperCase()}`;
+    ctx.fillText(sub, 54, 294, w - 108);
 
-    // Procedural waveform / barcode infographic strip
-    ctx.strokeStyle = "#6e6e68";
-    ctx.lineWidth = 1;
+    // Divider rule
+    ctx.strokeStyle = "#585854";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(32, 194);
-    ctx.lineTo(w - 32, 194);
+    ctx.moveTo(54, 344);
+    ctx.lineTo(w - 54, 344);
     ctx.stroke();
 
+    // Crisp telemetry waveform bar
     const seed = index * 17 + project.slug.length * 13;
-    for (let i = 0; i < 42; i += 1) {
-      const barH = 10 + Math.abs(Math.sin(seed + i * 0.55) * 34);
-      ctx.fillStyle = i % 5 === 0 ? "#ffffff" : "#787872";
-      ctx.fillRect(32 + i * 10.6, 250 - barH, 6, barH);
+    for (let i = 0; i < 46; i += 1) {
+      const barH = 18 + Math.abs(Math.sin(seed + i * 0.55) * 76);
+      ctx.fillStyle = i % 6 === 0 ? "#ffffff" : "#80807a";
+      ctx.fillRect(54 + i * 20, 474 - barH, 11, barH);
     }
 
-    // Bottom footer spec line
-    ctx.fillStyle = "#d4d4ce";
-    ctx.font = '500 14px "IBM Plex Mono", monospace';
-    const footerLeft = project.featured ? "★ FEATURED BUILD" : "ARCHIVE MODULE";
-    const footerRight = project.liveUrl ? "LIVE TELEMETRY ↗" : "LOCAL / MODEL";
-    ctx.fillText(footerLeft, 32, 286);
+    // Bottom action & status strip
+    ctx.strokeStyle = "#3a3a36";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(54, 504);
+    ctx.lineTo(w - 54, 504);
+    ctx.stroke();
+
+    ctx.fillStyle = "#eaeae6";
+    ctx.font = '600 26px "IBM Plex Mono", monospace';
+    const footerLeft = project.featured ? "★ FEATURED MODULE" : "ARCHIVE NODE";
+    const footerRight = project.liveUrl ? "CLICK TO INSPECT ↗" : "OPEN DOSSIER →";
+    ctx.fillText(footerLeft, 54, 556);
     const frW = ctx.measureText(footerRight).width;
-    ctx.fillText(footerRight, w - 32 - frW, 286);
+    ctx.fillText(footerRight, w - 54 - frW, 556);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   return tex;
 }
@@ -237,12 +264,12 @@ function buildCnsSculpture(): {
     new THREE.Vector3(0, -4.45, 0.05),
   ];
   const spineCurve = new THREE.CatmullRomCurve3(spinePoints);
-  const cordGeo = new THREE.TubeGeometry(spineCurve, 48, 0.14, 10, false);
+  const cordGeo = new THREE.TubeGeometry(spineCurve, 48, 0.19, 12, false);
   const cordMesh = new THREE.Mesh(cordGeo, cortexMat);
   group.add(cordMesh);
 
-  // 28 Articulated Vertebral Neural Segments + Bilateral Peripheral Axons
-  const vertebraGeo = new THREE.TorusGeometry(0.28, 0.045, 8, 18);
+  // 26 Articulated Vertebral Neural Segments + Bilateral Peripheral Axons
+  const vertebraGeo = new THREE.TorusGeometry(0.36, 0.058, 8, 20);
   const nerveMat = new THREE.LineBasicMaterial({
     color: 0xd0d0ca,
     transparent: true,
@@ -554,7 +581,7 @@ export function CortexWebGL({
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: false,
+        antialias: true,
         powerPreference: "high-performance",
       });
     } catch {
@@ -564,39 +591,45 @@ export function CortexWebGL({
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x050505, 1);
+    renderer.autoClear = false;
 
-    // Main 3D Scene
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050505, 0.045);
+    // Pass-1 Scene: Giant 3D Anatomical CNS Sculpture (rendered through GLSL ASCII / Dither shader)
+    const cnsScene = new THREE.Scene();
+    cnsScene.fog = new THREE.FogExp2(0x050505, 0.04);
 
-    const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 80);
-    camera.position.set(0, 0.35, 10.6);
+    // Pass-2 Scene: Crisp Anti-Aliased 3D Spiral Project Plates (100% readable in all modes)
+    const spiralScene = new THREE.Scene();
+    spiralScene.fog = new THREE.FogExp2(0x050505, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 80);
+    camera.position.set(0, 0.35, 9.5);
 
     // High-contrast monochrome sculptural studio lighting
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.6);
     keyLight.position.set(6, 8, 9);
-    scene.add(keyLight);
+    cnsScene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffffff, 1.85);
+    const rimLight = new THREE.DirectionalLight(0xffffff, 1.95);
     rimLight.position.set(-7, 4, -6);
-    scene.add(rimLight);
+    cnsScene.add(rimLight);
 
-    const underLight = new THREE.PointLight(0xdadada, 1.4, 24);
+    const underLight = new THREE.PointLight(0xdadada, 1.5, 24);
     underLight.position.set(0, -4.5, 4);
-    scene.add(underLight);
+    cnsScene.add(underLight);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.24));
+    cnsScene.add(new THREE.AmbientLight(0xffffff, 0.25));
 
-    // Build 3D Anatomical CNS Sculpture
+    // Build Bigger 3D Anatomical CNS Column
     const cns = buildCnsSculpture();
-    cns.group.position.set(0, 0.3, 0);
-    scene.add(cns.group);
+    cns.group.position.set(0, 0.25, 0);
+    cns.group.scale.setScalar(1.36);
+    cnsScene.add(cns.group);
 
-    // Build Interactive Infinite 3D Action Spiral Planes
+    // Build Larger, Ultra-Readable Interactive Infinite 3D Action Spiral Planes
     const spiralGroup = new THREE.Group();
-    scene.add(spiralGroup);
+    spiralScene.add(spiralGroup);
 
-    const planeGeo = new THREE.PlaneGeometry(2.6, 1.62);
+    const planeGeo = new THREE.PlaneGeometry(3.45, 2.1);
     const frameGeo = new THREE.EdgesGeometry(planeGeo);
 
     interface SpiralPlaneNode {
@@ -765,23 +798,27 @@ export function CortexWebGL({
         node.mesh.visible = visible;
         if (!visible) continue;
 
-        const angle = rel * 0.62;
-        const radius = stageFocusRef.current === "spiral" ? 4.35 : 4.65;
+        const angle = rel * 0.64;
+        const radius = stageFocusRef.current === "spiral" ? 4.55 : 4.95;
         const x = Math.sin(angle) * radius;
-        const z = Math.cos(angle) * radius - 0.6;
-        const y = -rel * 1.18 + 0.15;
+        const z = Math.cos(angle) * radius - 0.5;
+        const y = -rel * 1.42 + 0.15;
 
         const isFocused = absRel < 0.42;
         const zBoost = isFocused ? 0.95 : 0;
 
         node.mesh.position.set(x, y, z + zBoost);
-        node.mesh.rotation.set(0, angle * 0.88, rel * -0.045);
+        node.mesh.rotation.set(0, angle * 0.72, rel * -0.032);
 
-        const scale = isFocused ? 1.14 : Math.max(0.68, 1 - absRel * 0.075);
+        const scale = isFocused ? 1.15 : Math.max(0.72, 1 - absRel * 0.07);
         node.mesh.scale.setScalar(scale);
+        // Dim rear-arc planes behind the ASCII CNS for clear 3D depth separation
+        const depthShade = Math.max(0.28, (Math.cos(angle) + 1) * 0.5);
         node.material.opacity = isFocused
           ? 1.0
-          : Math.max(0.22, 0.92 - absRel * 0.16);
+          : Math.max(0.24, depthShade * 0.92);
+        const tint = isFocused ? 1.0 : 0.45 + depthShade * 0.55;
+        node.material.color.setRGB(tint, tint, tint);
       }
 
       // Subtle camera parallax orbit
@@ -834,13 +871,21 @@ export function CortexWebGL({
         1.0 - pulseOriginRef.current.y,
       );
 
-      // Pass 1: Render 3D scene to offscreen WebGLRenderTarget
+      // Pass 1: Render giant CNS sculpture to offscreen WebGLRenderTarget
       renderer.setRenderTarget(renderTarget);
-      renderer.render(scene, camera);
+      renderer.clear();
+      renderer.render(cnsScene, camera);
 
-      // Pass 2: Render full-screen GLSL ASCII / Dither / Raw post-process
+      // Pass 2: Render full-screen GLSL ASCII / Bayer Dither / Raw post-process for CNS
       renderer.setRenderTarget(null);
+      renderer.clear();
       renderer.render(postScene, postCamera);
+
+      // Pass 3: Render crisp anti-aliased 3D spiral project rectangles directly on top
+      if (spiralGroup.visible) {
+        renderer.clearDepth();
+        renderer.render(spiralScene, camera);
+      }
 
       // Throttled live HUD telemetry + ASCII EEG oscilloscope (~10Hz)
       hudTimer += dt;
@@ -1023,7 +1068,7 @@ export function CortexWebGL({
         <h1 className="pf-hero-display" data-field="name">
           {profileName}
           <br />
-          <span style={{ color: "var(--ink-secondary)" }} data-field="handle">
+          <span className="pf-hero-handle-stroke" data-field="handle">
             {"//"} {profileHandle}
           </span>
         </h1>

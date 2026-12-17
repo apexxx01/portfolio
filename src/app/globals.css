@@ -1,3 +1,51 @@
+@font-face {
+  font-family: "Syne";
+  src: url("/fonts/syne-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Syne";
+  src: url("/fonts/syne-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Pure Monochrome Drafting-Plate Palette */
   --bg-void: #050505;
@@ -29,8 +77,8 @@
   --border-strong: var(--rule-mid);
   --bg-glass: var(--bg-plate);
 
-  --font-display: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-sans: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Syne", "Helvetica Neue", sans-serif;
+  --font-sans: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --header-h: 42px;
@@ -607,13 +655,21 @@ button {
 
 .pf-hero-display {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(32px, 4.6vw, 64px);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
+  font-weight: 800;
+  font-size: clamp(36px, 5.1vw, 72px);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
   margin: 0;
   color: var(--ink-peak);
   text-transform: uppercase;
+}
+
+.pf-hero-handle-stroke {
+  display: inline-block;
+  margin-top: 4px;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink-primary);
+  letter-spacing: -0.02em;
 }
 
 .pf-hero-subline {
