@@ -29,34 +29,40 @@ export function drawProjectArtwork(
   w: number,
   h: number,
   phase = 0,
+  options?: { transparent?: boolean; showGrid?: boolean },
 ): void {
   const seed = hashSlug(slug);
   const rand = makeRng(seed);
   const motif = seed % 8;
+  const transparent = options?.transparent ?? false;
+  const showGrid = options?.showGrid ?? !transparent;
 
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
 
-  // Subtle dark plate backdrop with faint micro-grid
-  ctx.fillStyle = "#090909";
-  ctx.fillRect(x, y, w, h);
-
-  ctx.strokeStyle = "rgba(232, 232, 228, 0.055)";
-  ctx.lineWidth = 1;
-  const gridStep = Math.max(18, Math.floor(w / 14));
-  for (let gx = x; gx <= x + w; gx += gridStep) {
-    ctx.beginPath();
-    ctx.moveTo(gx, y);
-    ctx.lineTo(gx, y + h);
-    ctx.stroke();
+  if (!transparent) {
+    ctx.fillStyle = "#08080b";
+    ctx.fillRect(x, y, w, h);
   }
-  for (let gy = y; gy <= y + h; gy += gridStep) {
-    ctx.beginPath();
-    ctx.moveTo(x, gy);
-    ctx.lineTo(x + w, gy);
-    ctx.stroke();
+
+  if (showGrid) {
+    ctx.strokeStyle = "rgba(232, 232, 228, 0.045)";
+    ctx.lineWidth = 1;
+    const gridStep = Math.max(18, Math.floor(w / 14));
+    for (let gx = x; gx <= x + w; gx += gridStep) {
+      ctx.beginPath();
+      ctx.moveTo(gx, y);
+      ctx.lineTo(gx, y + h);
+      ctx.stroke();
+    }
+    for (let gy = y; gy <= y + h; gy += gridStep) {
+      ctx.beginPath();
+      ctx.moveTo(x, gy);
+      ctx.lineTo(x + w, gy);
+      ctx.stroke();
+    }
   }
 
   const cx = x + w * 0.5;
@@ -260,17 +266,6 @@ export function drawProjectArtwork(
       ctx.fillRect(px - 2, y2 - 2, 4, 4);
     }
   }
-
-  // Subtle corner optical crosshairs inside artwork frame
-  ctx.strokeStyle = "rgba(255,255,255,0.4)";
-  ctx.lineWidth = 1;
-  const m = 10;
-  ctx.beginPath();
-  ctx.moveTo(x + m, y + m + 8); ctx.lineTo(x + m, y + m); ctx.lineTo(x + m + 8, y + m);
-  ctx.moveTo(x + w - m - 8, y + m); ctx.lineTo(x + w - m, y + m); ctx.lineTo(x + w - m, y + m + 8);
-  ctx.moveTo(x + m, y + h - m - 8); ctx.lineTo(x + m, y + h - m); ctx.lineTo(x + m + 8, y + h - m);
-  ctx.moveTo(x + w - m - 8, y + h - m); ctx.lineTo(x + w - m, y + h - m); ctx.lineTo(x + w - m, y + h - m - 8);
-  ctx.stroke();
 
   ctx.restore();
 }

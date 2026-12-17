@@ -92,8 +92,9 @@ function wrapCanvasText(
 }
 
 /**
- * Frameless architectural glass project plate (NO clunky solid rectangular border).
- * Uses Syne display title, Space Grotesk summary, micro corner hairlines, and generative art.
+ * Borderless floating holographic project plate (ZERO box borders, ZERO corner ticks,
+ * ZERO muddy gray frames). Pure luminous generative graphic + crisp Syne typography
+ * over a softly feathered dark radial halo that melts seamlessly into the 3D void.
  */
 function paintGlassProjectPlate(
   canvas: HTMLCanvasElement,
@@ -108,96 +109,78 @@ function paintGlassProjectPlate(
 
   ctx.clearRect(0, 0, w, h);
 
-  // Deep translucent smoked-glass gradient (no solid opaque black box)
-  const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-  bgGrad.addColorStop(0, "rgba(22, 22, 26, 0.80)");
-  bgGrad.addColorStop(0.55, "rgba(9, 9, 12, 0.86)");
-  bgGrad.addColorStop(1, "rgba(18, 18, 22, 0.80)");
-  ctx.fillStyle = bgGrad;
+  // Soft radial obsidian shadow halo — keeps white graphic & text crystal clear
+  // while fading completely to 0% alpha before the canvas edges (zero hard rectangle!)
+  const halo = ctx.createRadialGradient(
+    w * 0.5,
+    h * 0.48,
+    w * 0.08,
+    w * 0.5,
+    h * 0.5,
+    w * 0.52,
+  );
+  halo.addColorStop(0, "rgba(4, 4, 6, 0.94)");
+  halo.addColorStop(0.62, "rgba(4, 4, 6, 0.78)");
+  halo.addColorStop(0.86, "rgba(4, 4, 6, 0.30)");
+  halo.addColorStop(1, "rgba(4, 4, 6, 0.0)");
+  ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle diagonal glass highlight
-  const sheen = ctx.createLinearGradient(0, 0, w * 0.65, h * 0.45);
-  sheen.addColorStop(0, "rgba(255, 255, 255, 0.11)");
-  sheen.addColorStop(1, "rgba(255, 255, 255, 0.0)");
-  ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, w, h * 0.45);
+  // Pure, borderless monochrome generative graphic floating freely in space
+  drawProjectArtwork(ctx, project.slug, 36, 18, w - 72, 260, index * 0.65, {
+    transparent: true,
+    showGrid: false,
+  });
 
-  // Minimal architectural corner ticks ONLY (zero heavy outer box border)
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.52)";
-  ctx.lineWidth = 1.5;
-  const tick = 14;
+  // Single ultra-clean feathered hairline rule separating artwork from typography
+  const ruleGrad = ctx.createLinearGradient(40, 0, w - 40, 0);
+  ruleGrad.addColorStop(0, "rgba(255, 255, 255, 0.0)");
+  ruleGrad.addColorStop(0.12, "rgba(255, 255, 255, 0.28)");
+  ruleGrad.addColorStop(0.88, "rgba(255, 255, 255, 0.28)");
+  ruleGrad.addColorStop(1, "rgba(255, 255, 255, 0.0)");
+  ctx.strokeStyle = ruleGrad;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(1, tick);
-  ctx.lineTo(1, 1);
-  ctx.lineTo(tick, 1);
-  ctx.moveTo(w - tick, 1);
-  ctx.lineTo(w - 1, 1);
-  ctx.lineTo(w - 1, tick);
-  ctx.moveTo(1, h - tick);
-  ctx.lineTo(1, h - 1);
-  ctx.lineTo(tick, h - 1);
-  ctx.moveTo(w - tick, h - 1);
-  ctx.lineTo(w - 1, h - 1);
-  ctx.lineTo(w - 1, h - tick);
+  ctx.moveTo(40, 294);
+  ctx.lineTo(w - 40, 294);
   ctx.stroke();
 
-  // Top-bar index + live indicator
-  ctx.fillStyle = "rgba(220, 220, 214, 0.86)";
-  ctx.font = '500 16px "IBM Plex Mono", monospace';
-  ctx.fillText(
-    `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-    24,
-    34,
-  );
-
-  const status = project.isLive
-    ? "● LIVE"
-    : project.effectiveStatus.toUpperCase();
-  const sw = ctx.measureText(status).width;
-  ctx.fillStyle = project.isLive ? "#ffffff" : "rgba(200, 200, 194, 0.78)";
-  ctx.fillText(status, w - 24 - sw, 34);
-
-  // Full-width generative monochrome artwork
-  drawProjectArtwork(ctx, project.slug, 24, 52, w - 48, 224, index * 0.65);
-
-  // Sculptural Syne display project title
+  // Title + right-aligned index & live dot on the same clean baseline
   ctx.fillStyle = "#ffffff";
   const titleSize = project.title.length > 14 ? 36 : 44;
   ctx.font = `700 ${titleSize}px "Syne", "Space Grotesk", sans-serif`;
-  ctx.fillText(project.title, 24, 326, w - 48);
+  ctx.fillText(project.title, 44, 344, w - 240);
 
-  // Cleanly word-wrapped Space Grotesk summary (never breaks mid-clause)
-  ctx.fillStyle = "rgba(226, 226, 220, 0.92)";
-  ctx.font = '400 19px "Space Grotesk", sans-serif';
-  const lines = wrapCanvasText(ctx, project.tagline, w - 48, 2);
+  const meta = `${String(index + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}  ${project.isLive ? "● LIVE" : project.effectiveStatus.toUpperCase()}`;
+  ctx.font = '500 15px "IBM Plex Mono", monospace';
+  const mw = ctx.measureText(meta).width;
+  ctx.fillStyle = project.isLive ? "rgba(255, 255, 255, 0.92)" : "rgba(200, 200, 194, 0.78)";
+  ctx.fillText(meta, w - 44 - mw, 340);
+
+  // Clean 2-line Space Grotesk summary
+  ctx.fillStyle = "rgba(232, 232, 226, 0.92)";
+  ctx.font = '400 18.5px "Space Grotesk", sans-serif';
+  const lines = wrapCanvasText(ctx, project.tagline, w - 88, 2);
   lines.forEach((line, i) => {
-    ctx.fillText(line, 24, 364 + i * 28, w - 48);
+    ctx.fillText(line, 44, 382 + i * 27, w - 88);
   });
 
-  // Whisper-thin footer hairline
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(24, 424);
-  ctx.lineTo(w - 24, 424);
-  ctx.stroke();
-
+  // Minimal stack + OPEN indicator
   const stackText = (
     project.techStack.length > 0 ? project.techStack : project.tags
   )
     .slice(0, 3)
     .join(" / ")
     .toUpperCase();
-  ctx.fillStyle = "rgba(195, 195, 190, 0.85)";
-  ctx.font = '400 15px "IBM Plex Mono", monospace';
-  ctx.fillText(stackText || "PROJECT", 24, 458, w - 200);
+  ctx.fillStyle = "rgba(180, 180, 174, 0.82)";
+  ctx.font = '400 14.5px "IBM Plex Mono", monospace';
+  ctx.fillText(stackText || "PROJECT", 44, 456, w - 220);
 
   const cta = project.liveUrl ? "OPEN ↗" : "DETAILS →";
   const cw = ctx.measureText(cta).width;
   ctx.fillStyle = "#ffffff";
-  ctx.font = '600 16px "IBM Plex Mono", monospace';
-  ctx.fillText(cta, w - 24 - cw, 458);
+  ctx.font = '600 15.5px "IBM Plex Mono", monospace';
+  ctx.fillText(cta, w - 44 - cw, 456);
 }
 
 function createGlassProjectCardTexture(
@@ -559,20 +542,9 @@ const CARD_FRAG = /* glsl */ `
 
   void main() {
     vec4 tex = texture2D(uMap, vUv);
-    vec3 col = tex.rgb * uTint;
-
-    // Animated diagonal specular light sweep across the frameless glass
-    float sweepCoord = vUv.x * 0.65 + vUv.y * 0.35;
-    float sweepPos = fract(uTime * 0.26);
-    float sheen = exp(-pow(sweepCoord - sweepPos, 2.0) * 70.0) * (0.10 + uFocus * 0.16 + uHover * 0.24);
-    col += vec3(sheen);
-
-    // Whisper-thin hairline glass glint on hover only
-    float edgeX = smoothstep(0.492, 0.5, abs(vUv.x - 0.5));
-    float edgeY = smoothstep(0.490, 0.5, abs(vUv.y - 0.5));
-    float hairline = max(edgeX, edgeY);
-    col += vec3(hairline * (0.08 + uHover * 0.32));
-
+    if (tex.a < 0.01) discard;
+    float lift = 1.0 + uFocus * 0.08 + uHover * 0.16;
+    vec3 col = tex.rgb * uTint * lift;
     gl_FragColor = vec4(col, tex.a * uOpacity);
   }
 `;
