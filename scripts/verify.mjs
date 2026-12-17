@@ -15,6 +15,10 @@ for (const step of steps) {
     env: {
       ...process.env,
       SKIP_ENV_VALIDATION: process.env.SKIP_ENV_VALIDATION ?? "1",
+      NEXT_DIST_DIR:
+        step.name === "build"
+          ? process.env.NEXT_DIST_DIR ?? ".next-verify"
+          : process.env.NEXT_DIST_DIR,
     },
   });
 

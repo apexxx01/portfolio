@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { PublicProject } from "@/lib/data/projects";
 import type { LinkHealthSummary } from "@/lib/data/status";
-import { playClick, playHoverTick } from "@/lib/sound";
 
 interface AsciiInfographicsProps {
   projects: PublicProject[];
@@ -17,58 +15,69 @@ function makeAsciiBar(value: number, max: number, width = 18): string {
 }
 
 export function AsciiInfographics({ projects, health }: AsciiInfographicsProps) {
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [featuredOnly, setFeaturedOnly] = useState(false);
+  const revealRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = revealRef.current;
+    if (!root) return;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>(".pf-reveal"));
+    if (targets.length === 0) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.setAttribute("data-visible", "true"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute("data-visible", "true");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const stats = useMemo(() => {
     const live = projects.filter((p) => p.status === "live").length;
     const noDemo = projects.filter((p) => p.status === "no-demo").length;
     const wip = projects.filter((p) => p.status === "wip").length;
-    const archived = projects.filter((p) => p.status === "archived").length;
     const hackathons = projects.filter((p) => p.hackathon !== null);
     const featured = projects.filter((p) => p.featured).length;
-    return { live, noDemo, wip, archived, hackathons, featured };
+    return { live, noDemo, wip, hackathons, featured };
   }, [projects]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return projects.filter((p) => {
-      if (statusFilter !== "all" && p.effectiveStatus !== statusFilter) {
-        return false;
-      }
-      if (featuredOnly && !p.featured) {
-        return false;
-      }
-      if (!q) return true;
-      const hay = [
-        p.title,
-        p.slug,
-        p.tagline,
-        p.hackathon ?? "",
-        p.tags.join(" "),
-        p.techStack.join(" "),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(q);
-    });
-  }, [projects, query, statusFilter, featuredOnly]);
+  const marqueeItems = useMemo(() => {
+    const base = [
+      `NODES ${String(projects.length).padStart(2, "0")}`,
+      `LIVE ${String(stats.live).padStart(2, "0")}`,
+      `FEATURED ${String(stats.featured).padStart(2, "0")}`,
+      `HACKATHONS ${String(stats.hackathons.length).padStart(2, "0")}`,
+      `HEALTH ${health.overall.toUpperCase()} (${health.healthyCount}/${health.totalMonitored})`,
+      ...projects.map((p) => p.title.toUpperCase()),
+    ];
+    return [...base, ...base];
+  }, [projects, stats, health]);
 
   const topologyAscii = [
-    "  ┌─────────────────────────────────────────┐",
-    "  │  CORTEX // NEXT.JS APP ROUTER + GLSL    │",
-    "  └───────────────────┬─────────────────────┘",
-    "          ┌───────────┴───────────┐          ",
-    "  ┌───────▼────────┐     ┌────────▼───────┐  ",
-    "  │ PUBLIC API /V1 │     │ TRACKED /GO/*  │  ",
-    "  │ OPENAPI + ETAG │     │ HASHED-IP LOGS │  ",
-    "  └───────┬────────┘     └────────┬───────┘  ",
-    "          └───────────┬───────────┘          ",
-    "  ┌───────────────────▼─────────────────────┐",
-    "  │  SPINE // POSTGRES + DRIZZLE + LKG      │",
-    "  └───────┬───────────┬───────────┬─────────┘",
-    "     [GITHUB]     [DEV.TO]    [LINK-CRON]    ",
+    "  CORTEX // NEXT.JS APP ROUTER + GLSL",
+    "               │",
+    "      ┌────────┴────────┐",
+    "      ▼                 ▼",
+    "  PUBLIC API /V1    TRACKED /GO/*",
+    "  OPENAPI + ETAG    HASHED-IP LOGS",
+    "      └────────┬────────┘",
+    "               ▼",
+    "  SPINE // POSTGRES + DRIZZLE + LKG",
+    "      ├────────┼────────┤",
+    "   GITHUB   DEV.TO   LINK-CRON",
   ].join("\n");
 
   const distributionAscii = [
@@ -77,9 +86,9 @@ export function AsciiInfographics({ projects, health }: AsciiInfographicsProps) 
     `WIP      ${makeAsciiBar(stats.wip, projects.length)} ${String(stats.wip).padStart(2, "0")}/${projects.length}`,
     `FEATURED ${makeAsciiBar(stats.featured, projects.length)} ${String(stats.featured).padStart(2, "0")}/${projects.length}`,
     `EVENTS   ${makeAsciiBar(stats.hackathons.length, projects.length)} ${String(stats.hackathons.length).padStart(2, "0")}/${projects.length}`,
-    "─────────────────────────────────────────",
+    "───────────────────────────────────────",
     `HEALTH   ${health.overall.toUpperCase()} (${health.healthyCount}/${health.totalMonitored} PASSING)`,
-    `COLD-STR 90S RENDER TOLERANCE ACTIVE`,
+    `RENDER   90S COLD-START TOLERANCE`,
   ].join("\n");
 
   const hackathonAscii = stats.hackathons
@@ -91,219 +100,93 @@ export function AsciiInfographics({ projects, health }: AsciiInfographicsProps) 
     .join("\n");
 
   return (
-    <div id="infographics" className="pf-main">
-      {/* SECTION 01: MONOCHROME ASCII INFOGRAPHIC ARCHITECTURE */}
-      <section data-section="ascii-infographics" style={{ marginBottom: 64 }}>
-        <div className="pf-section-header">
-          <div>
-            <p className="pf-section-index">SECTION 01 // SYSTEM SCHEMATICS & TELEMETRY</p>
-            <h2 className="pf-section-title">ARCHITECTURAL INFOGRAPHICS</h2>
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <a href="/api/v1/openapi.json" className="pf-chip">
-              OPENAPI.JSON ↗
-            </a>
-            <a href="/api/v1/status" className="pf-chip">
-              STATUS.JSON ↗
-            </a>
-            <a href="/feed.xml" className="pf-chip">
-              RSS.XML ↗
-            </a>
-          </div>
+    <div id="infographics" ref={revealRef}>
+      {/* KINETIC VELOCITY MARQUEE RIBBON */}
+      <div className="pf-marquee-wrap" aria-hidden="true">
+        <div className="pf-marquee-track">
+          {marqueeItems.map((item, idx) => (
+            <span key={`${item}-${idx}`}>
+              <strong>{item}</strong> ·
+            </span>
+          ))}
         </div>
+      </div>
 
-        <div className="pf-infographic-grid">
-          <article className="pf-infographic-cell">
-            <div className="pf-infographic-label">
-              <span>FIG. 02 // BACKEND TOPOLOGY</span>
-              <span>ISR + LKG</span>
+      {/* SECTION 01: OPEN BORDERLESS ASCII SCHEMATICS */}
+      <div className="pf-main" style={{ paddingBottom: 64 }}>
+        <section
+          data-section="ascii-infographics"
+          className="pf-reveal"
+          data-visible="false"
+        >
+          <div className="pf-section-header">
+            <div>
+              <p className="pf-section-index">
+                01 // SYSTEM SCHEMATICS & TELEMETRY · 12.9716°N 77.5946°E
+              </p>
+              <h2 className="pf-section-title">Architecture &amp; Telemetry</h2>
             </div>
-            <pre className="pf-ascii-diagram">{topologyAscii}</pre>
-            <div className="pf-telemetry-kv" style={{ fontSize: 10 }}>
-              <span>DATA LAYER</span>
-              <strong>DECOUPLED SRC/LIB/DATA/*</strong>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+              <a href="/api/v1/openapi.json" className="pf-chip">
+                OPENAPI.JSON ↗
+              </a>
+              <a href="/api/v1/status" className="pf-chip">
+                STATUS.JSON ↗
+              </a>
+              <a href="/feed.xml" className="pf-chip">
+                RSS.XML ↗
+              </a>
             </div>
-          </article>
-
-          <article className="pf-infographic-cell">
-            <div className="pf-infographic-label">
-              <span>FIG. 03 // PORTFOLIO DISTRIBUTION</span>
-              <span>{projects.length} NODES</span>
-            </div>
-            <pre className="pf-ascii-diagram">{distributionAscii}</pre>
-            <div className="pf-telemetry-kv" style={{ fontSize: 10 }}>
-              <span>MONITORED LIVE</span>
-              <strong>
-                {health.healthyCount}/{health.totalMonitored} OPERATIONAL
-              </strong>
-            </div>
-          </article>
-
-          <article className="pf-infographic-cell">
-            <div className="pf-infographic-label">
-              <span>FIG. 04 // HACKATHON MATRIX</span>
-              <span>{stats.hackathons.length} SHIPPED</span>
-            </div>
-            <pre className="pf-ascii-diagram">
-              {"CORTEX.EVENTS\n" + hackathonAscii}
-            </pre>
-            <div className="pf-telemetry-kv" style={{ fontSize: 10 }}>
-              <span>COVERAGE</span>
-              <strong>
-                {Math.round((stats.hackathons.length / Math.max(1, projects.length)) * 100)}%
-                COMPETITION BUILDS
-              </strong>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      {/* SECTION 02: COMPLETE 16-NODE SWISS MONOCHROME SPEC LEDGER */}
-      <section data-section="featured-projects" className="pf-featured-projects">
-        <div className="pf-section-header">
-          <div>
-            <p className="pf-section-index">
-              SECTION 02 // COMPLETE ARCHIVE SPECIFICATION ({filtered.length}/{projects.length})
-            </p>
-            <h2 className="pf-section-title">PROJECT SPEC LEDGER</h2>
           </div>
 
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            <Link href="/projects" className="pf-btn-ghost">
-              FULL ARCHIVE VIEW →
-            </Link>
+          <div className="pf-open-infographics">
+            <article className="pf-open-col">
+              <div className="pf-open-label">
+                <span>FIG. 01 // BACKEND TOPOLOGY</span>
+                <span>ISR + LKG</span>
+              </div>
+              <pre className="pf-ascii-diagram">{topologyAscii}</pre>
+              <div className="pf-open-label" style={{ marginTop: "auto" }}>
+                <span>DATA LAYER</span>
+                <span>DECOUPLED SRC/LIB/DATA/*</span>
+              </div>
+            </article>
+
+            <article className="pf-open-col">
+              <div className="pf-open-label">
+                <span>FIG. 02 // PORTFOLIO DISTRIBUTION</span>
+                <span>{projects.length} NODES</span>
+              </div>
+              <pre className="pf-ascii-diagram">{distributionAscii}</pre>
+              <div className="pf-open-label" style={{ marginTop: "auto" }}>
+                <span>MONITORED LIVE</span>
+                <span>
+                  {health.healthyCount}/{health.totalMonitored} OPERATIONAL
+                </span>
+              </div>
+            </article>
+
+            <article className="pf-open-col">
+              <div className="pf-open-label">
+                <span>FIG. 03 // HACKATHON MATRIX</span>
+                <span>{stats.hackathons.length} SHIPPED</span>
+              </div>
+              <pre className="pf-ascii-diagram">
+                {"CORTEX.EVENTS\n" + hackathonAscii}
+              </pre>
+              <div className="pf-open-label" style={{ marginTop: "auto" }}>
+                <span>COVERAGE</span>
+                <span>
+                  {Math.round(
+                    (stats.hackathons.length / Math.max(1, projects.length)) * 100,
+                  )}
+                  % COMPETITION BUILDS
+                </span>
+              </div>
+            </article>
           </div>
-        </div>
-
-        <div className="pf-filter-bar">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="FILTER NODES BY TITLE, SLUG, HACKATHON..."
-            className="pf-input"
-            style={{ maxWidth: 360 }}
-            aria-label="Filter projects"
-          />
-
-          <div className="pf-seg-group">
-            {(["all", "live", "no-demo", "wip"] as const).map((status) => (
-              <button
-                key={status}
-                type="button"
-                className="pf-seg-btn"
-                data-active={String(statusFilter === status)}
-                onClick={() => {
-                  playClick();
-                  setStatusFilter(status);
-                }}
-              >
-                {status.toUpperCase()}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className="pf-hud-btn"
-            data-active={String(featuredOnly)}
-            onClick={() => {
-              playClick();
-              setFeaturedOnly((v) => !v);
-            }}
-          >
-            ★ FEATURED ONLY
-          </button>
-        </div>
-
-        <div style={{ overflowX: "auto" }}>
-          <table className="pf-ledger" data-list="projects">
-            <thead>
-              <tr>
-                <th>IDX</th>
-                <th>NODE / TITLE</th>
-                <th>STATUS</th>
-                <th>EVENT / HACKATHON</th>
-                <th>TAGLINE</th>
-                <th style={{ textAlign: "right" }}>LINKS</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((project, idx) => (
-                <tr
-                  key={project.slug}
-                  data-entity="project"
-                  data-project-slug={project.slug}
-                  data-project-status={project.effectiveStatus}
-                  data-project-featured={String(project.featured)}
-                  data-project-hackathon={project.hackathon ?? ""}
-                  onMouseEnter={() => playHoverTick()}
-                >
-                  <td className="pf-muted-cell">
-                    {String(idx + 1).padStart(2, "0")}
-                    {project.featured ? "★" : ""}
-                  </td>
-                  <td style={{ fontWeight: 600 }}>
-                    <Link
-                      href={`/projects/${project.slug}`}
-                      className="pf-project-link"
-                      data-cursor="OPEN"
-                      onClick={() => playClick()}
-                    >
-                      {project.title.toUpperCase()}
-                    </Link>
-                  </td>
-                  <td>
-                    <span
-                      className="pf-status-tag"
-                      data-status={project.effectiveStatus}
-                      data-field="status"
-                    >
-                      {project.effectiveStatus}
-                    </span>
-                  </td>
-                  <td className="pf-muted-cell" data-field="hackathon">
-                    {project.hackathon ?? "—"}
-                  </td>
-                  <td className="pf-muted-cell" data-field="tagline">
-                    {project.tagline}
-                  </td>
-                  <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                    <span style={{ display: "inline-flex", gap: 12 }}>
-                      <Link
-                        href={`/projects/${project.slug}`}
-                        onClick={() => playClick()}
-                      >
-                        [DOSSIER]
-                      </Link>
-                      {project.liveUrl && project.isLive ? (
-                        <a
-                          href={`/go/${project.slug}`}
-                          rel="noopener noreferrer"
-                          data-action="visit-live"
-                          onClick={() => playClick()}
-                        >
-                          [LIVE ↗]
-                        </a>
-                      ) : null}
-                      {project.repoUrl ? (
-                        <a
-                          href={project.repoUrl}
-                          rel="noopener noreferrer"
-                          data-action="visit-repo"
-                          onClick={() => playClick()}
-                        >
-                          [REPO ↗]
-                        </a>
-                      ) : null}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

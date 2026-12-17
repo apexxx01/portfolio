@@ -19,7 +19,7 @@ export default async function ProjectsPage() {
   const { items } = await listProjects({ limit: 100, includeDrafts });
 
   return (
-    <main data-page="projects" className="pf-main pf-projects">
+    <main data-page="projects" className="pf-main-full pf-projects">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -27,17 +27,19 @@ export default async function ProjectsPage() {
         ])}
       />
 
-      <header style={{ marginBottom: 28 }}>
-        <p className="pf-eyebrow">{"//"} FULL INDEX · FILTER · SPIN · LAUNCH</p>
-        <h1 className="pf-hero-title" style={{ fontSize: "clamp(36px, 5vw, 68px)" }}>
-          PROJECTS
-        </h1>
-        {includeDrafts ? (
-          <p data-draft-mode="true" className="pf-chip pf-chip-accent">
-            Draft preview enabled
+      <div className="pf-main" style={{ paddingBottom: 16 }}>
+        <header>
+          <p className="pf-eyebrow">
+            {"//"} INFINITE ARCHIVE · {items.length} NODES · SEARCH · LAUNCH
           </p>
-        ) : null}
-      </header>
+          <h1 className="pf-hero-title">Projects</h1>
+          {includeDrafts ? (
+            <p data-draft-mode="true" className="pf-chip">
+              Draft preview enabled
+            </p>
+          ) : null}
+        </header>
+      </div>
 
       <ProjectsExplorer projects={items} />
     </main>
